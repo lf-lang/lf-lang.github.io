@@ -8,7 +8,6 @@ import Heading from "@theme/Heading";
 import HomepageFeatures, {
   TwoColumns,
 } from "@site/src/components/HomepageFeatures";
-import { RECPS_2027_URL } from "@site/src/components/Events/events";
 import { CodeContainer } from '@site/src/components/HomepageSlider';
 import Logo from "@site/static/img/lf-logo.svg";
 
@@ -154,16 +153,6 @@ export default function Home(): JSX.Element {
     >
       <main>
         <HeroBanner />
-        <aside className="sectionAlt text--center padding-vert--md" aria-label="Workshop announcement">
-          <div className="container">
-            <Link className={styles.workshopLink} href={RECPS_2027_URL}>
-              ReCPS 2027 at DATE
-            </Link>
-            {" · "}
-            <time dateTime="2027-03-24">March 24, 2027</time>
-            {" · Dresden, Germany"}
-          </div>
-        </aside>
         <HomepageFeatures />
         <Intro />
         <Contributors />
