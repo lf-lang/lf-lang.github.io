@@ -61,7 +61,7 @@ export const events: Event[] = [
     isUpcoming: false,
   },
   {
-    title: "ReCPS: Workshop on Reactive Cyber-Physical Systems",
+    title: "ReCPS 2026: Workshop on Reactive Cyber-Physical Systems",
     date: "2026-04-20",
     location: "Verona, Italy (DATE 2026 Conference)",
     description:

@@ -8,12 +8,6 @@
   font-size: 1.2rem;
 }
 
-.workshopLink,
-.workshopLink:hover {
-  color: inherit;
-  text-decoration: underline;
-}
-
 .hero {
   background-color: #2b3137;
   padding: 48px;
@@ -91,7 +85,6 @@
     display: block;
     float: none;
     margin: 0 auto;
-    max-width: 100%;
   }
 
   .indexCtas {
