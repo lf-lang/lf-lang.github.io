@@ -3,14 +3,25 @@ title: RP2040
 description: Developing LF Programs for RP2040.
 ---
 
+import {
+  LanguageSelector,
+  ShowIf, ShowIfs,
+} from '@site/src/components/LinguaFrancaMultiTargetUtils';
+
+<LanguageSelector c rs />
+
+## Overview
+
+<ShowIfs>
+<ShowIf c>
+
 :::note
-This page is for the `C` target. For the `uC` target, see [https://micro-lf.org/](https://micro-lf.org/).
+This section is for the `C` target. For the `uC` target, see [https://micro-lf.org/](https://micro-lf.org/).
 :::
 
-# Overview
 Lingua Franca's C-runtime supports the [Raspberry Pi RP2040](https://en.wikipedia.org/wiki/RP2040), an inexpensive microcontroller that is typically used without an operating system ("bare metal"). A [series of lab exercises](https://lf-lang.org/embedded-lab/) have been developed around the [Pololu 3pi+ 2040 robot](https://www.pololu.com/docs/0J86), which is based on the RP2040. The lab serves mainly for instructional use, but is also recommended as the best documentation and guide for getting started developing for the RP2040, and may be adapted to other robots and RP2040 platforms, including the Raspberry Pi Pico boards.
 
-# Templates
+## Templates
 Templates have been developed to lower the barrier to getting started with Lingua Franca on RP2040-based platforms:
 * [Template for the Lingua Franca RP2040 target platform](https://github.com/lf-lang/lf-pico-template)
 * [reactor-uc Raspberry Pi Pico template](https://github.com/lf-lang/lf-pico-uc-template/)
@@ -24,3 +35,134 @@ Other ways to get `PICO_BOARD` so it is seen by CMake include:
   * insert a line into `CMakeLists.txt`: `set(PICO_BOARD pico2_w CACHE STRING "Board type")`
 
 For full details, see the individual templates, and the "Platform and Board Configuration" chapter of the [Raspberry Pi Pico-series C/C++ SDK](https://rptl.io/pico-c-sdk) book.
+
+</ShowIf>
+<ShowIf rs>
+
+:::warning
+Hardware support for the Rust target is still under development. Many boards have yet to be tested while still being listed as supported. If you run into an issue please create an issue on the main Lingua Franca repo and assign to Eggsrael
+:::
+
+When a board is specified, Lingua Franca's Rust target generates a `no_std` program that runs on [Embassy](https://embassy.dev), using [`embassy-rp`](https://docs.embassy.dev/embassy-rp/). The examples below compile, but the RP2040 has not yet been tested on hardware with the Rust target. The RP2350 is not supported.
+
+## Prerequisites
+
+- [Rust](https://rustup.rs), installed with `rustup`. The generated project uses the stable toolchain.
+- The Rust target of the RP2040:
+
+```
+rustup target add thumbv6m-none-eabi
+```
+
+- [`picotool`](https://github.com/raspberrypi/picotool), which flashes the board.
+
+## Writing a simple program
+
+This program blinks the LED (GPIO25) of a Raspberry Pi Pico. It does not work on the Pico W, where the LED is connected to the wireless chip:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "rp2040"
+  },
+  edition: "2024",
+}
+
+// File-level preamble: emitted into the `globals` module, visible from every reactor.
+preamble {=
+  pub use embassy_rp::gpio::{Level, Output};
+  pub use embassy_rp::peripherals;
+
+  pub fn led_pin() -> embassy_rp::Peri<'static, peripherals::PIN_25> {
+    unsafe { peripherals::PIN_25::steal() }
+  }
+=}
+
+reactor Blinky(period: time = 1000 ms) {
+  state led: {= Option<Output<'static>> =} = {= None =}
+  timer t(0, period)
+
+  reaction(startup) {=
+    self.led = Some(Output::new(led_pin(), Level::Low));
+  =}
+
+  reaction(t) {=
+    if let Some(led) = self.led.as_mut() {
+      led.toggle();
+    }
+  =}
+}
+
+main reactor {
+  blinky = new Blinky()
+}
+```
+
+If you want to test this example on another RP2040 board you will need to use whatever pin, `PIN_25` in this case, is connected to your LED. Looking at this example program we can see some of the quirks of how Lingua Franca's Rust target handles hardware. For those familiar with Embassy or other Rust HAL crates you may notice that the `peripherals` struct does not exist in the `main` reactor.
+
+In an ordinary Embassy program, `main` calls `embassy_rp::init`, which returns a `Peripherals` struct, and each pin is moved out of that struct to the code that uses it. In a Lingua Franca program, the generated Rust `main` does this initialization itself and keeps the peripherals, so there is no `peripherals` value for the `main` reactor, or any other reactor, to take pins from. Instead, `led_pin()` in the preamble obtains the pin with `steal()`. This is `unsafe` because Rust's ownership rules no longer guarantee that a pin has a single owner: nothing stops two reactors from stealing the same pin and driving it in conflicting ways. Make sure that each pin is used by only one reactor.
+
+The pin is configured in the reaction to `startup` and kept in the `led` state variable. A state variable needs a value before `startup` runs, so `led` has the type `Option<Output<'static>>` and starts out as `None`. The reaction to the timer toggles the LED once it has been set.
+
+The file-level `preamble` is placed in a module named `globals`, which is imported into every reactor. Items have to be declared `pub` (or `pub use`) to be visible in reactions, which is why `led_pin` and the imports are all `pub`.
+
+:::note
+The Rust target generates embedded programs when `platform` has a `board`. A platform name on its own, as in `platform: "rp2040"`, does not select a board.
+:::
+
+## Building and flashing
+
+Compile the program with `lfc`:
+
+```
+lfc src/PicoBlinky.lf
+```
+
+This generates a Cargo project in `src-gen/PicoBlinky` and builds it. `lfc` does not flash the board. To do so, run the following from the generated project:
+
+```
+cd src-gen/PicoBlinky
+cargo run
+```
+
+Cargo flashes the board with `picotool`. Hold the BOOTSEL button while connecting the board to put it in bootloader mode first. If you set `build-type` to something other than `Debug`, pass the matching profile to Cargo, for example `cargo run --release` for `build-type: Release`.
+
+The generated `memory.x` assumes 2 MiB of flash, as on the Raspberry Pi Pico.
+
+The `port`, `baud-rate` and `flash` platform options have no effect in the Rust target.
+
+## Heap size
+
+The runtime allocates reactors and events on a heap of fixed size. The default is 32 KiB. Use the `heap-size` target property to change it. The value is in KiB and must be greater than 0:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "rp2040"
+  },
+  heap-size: 64
+}
+```
+
+## Board crates
+
+`lfc` adds the crates that the board needs, such as `embassy-rp`, to the generated `Cargo.toml`. More can be added using [`cargo-dependencies`](../reference/target-declaration.mdx#cargo-dependencies). They must support `no_std`.
+
+An entry for a crate that `lfc` already adds replaces that entry entirely, including its features. Repeat the features that are still needed:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "rp2040"
+  },
+  cargo-dependencies: {
+    embassy-rp: {
+      version: "0.10",
+      features: ["rp2040", "time-driver", "critical-section-impl"]
+    }
+  }
+}
+```
+
+</ShowIf>
+</ShowIfs>
