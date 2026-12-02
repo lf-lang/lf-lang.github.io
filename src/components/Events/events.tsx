@@ -10,20 +10,24 @@ export interface Event {
   isExternal?: boolean; // true if link goes to external site
 }
 
+export const RECPS_2027_URL = "https://reactor-model.org/events/recps-2027/";
+
 // Add your events here
 // Events are automatically sorted by date
 export const events: Event[] = [
   // Upcoming Events
   {
-    title: "Lingua Franca Tutorial at FDL 2026 Summer School",
-    date: "2026-09-08",
-    location: "Rome, Italy (FDL 2026 Summer School)",
+    title: "ReCPS 2027: Workshop on Reactive Cyber-Physical Systems",
+    date: "2027-03-24",
+    location: "Dresden, Germany (DATE 2027, W05)",
     description:
-      "Hands-on tutorial on modeling and programming time-sensitive systems using the Lingua Franca coordination language, part of the FDL 2026 Summer School. Eight short labs in C or Python cover reactors, logical time, determinism, modal models, deadlines, and federated execution.",
-    link: "/events/fdl-2026-tutorial",
-    type: "tutorial",
+      "The second ReCPS workshop at DATE covers the design, simulation, and coordination of reactive cyber-physical systems.",
+    link: RECPS_2027_URL,
+    type: "workshop",
     isUpcoming: true,
+    isExternal: true,
   },
+  // Past Events
   {
     title: "TCRS '26: Time-Centric Reactive Software",
     date: "2026-10-08",
@@ -33,10 +37,19 @@ export const events: Event[] = [
       "Fourth edition of the workshop on Time-Centric Reactive Software, co-located with Embedded Systems Week (ESWEEK) 2026 in Barcelona, Spain.",
     link: "https://www.tcrs.io/",
     type: "workshop",
-    isUpcoming: true,
+    isUpcoming: false,
     isExternal: true,
   },
-  // Past Events
+  {
+    title: "Lingua Franca Tutorial at FDL 2026 Summer School",
+    date: "2026-09-08",
+    location: "Rome, Italy (FDL 2026 Summer School)",
+    description:
+      "Hands-on tutorial on modeling and programming time-sensitive systems using the Lingua Franca coordination language, part of the FDL 2026 Summer School. Eight short labs in C or Python cover reactors, logical time, determinism, modal models, deadlines, and federated execution.",
+    link: "/events/fdl-2026-tutorial",
+    type: "tutorial",
+    isUpcoming: false,
+  },
   {
     title: "Lingua Franca Tutorial at CPS-IoT Week 2026",
     date: "2026-05-11",
@@ -48,14 +61,15 @@ export const events: Event[] = [
     isUpcoming: false,
   },
   {
-    title: "ReCPS: Workshop on Reactive Cyber-Physical Systems",
+    title: "ReCPS 2026: Workshop on Reactive Cyber-Physical Systems",
     date: "2026-04-20",
     location: "Verona, Italy (DATE 2026 Conference)",
     description:
       "Workshop on Reactive Cyber-Physical Systems: Design, Simulation, and Coordination, co-located with the Design, Automation and Test in Europe (DATE) Conference 2026.",
-    link: "/events/recps-2026",
+    link: "https://reactor-model.org/events/recps-2026/",
     type: "workshop",
     isUpcoming: false,
+    isExternal: true,
   },
   {
     title: "TCRS '25: Time-Centric Reactive Software",
