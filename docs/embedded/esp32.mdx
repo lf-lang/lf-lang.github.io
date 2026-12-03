@@ -1,0 +1,156 @@
+---
+title: ESP32
+description: Developing LF Programs for ESP32.
+---
+# Overview
+
+:::warning
+Hardware support for the Rust target is still under development. Many boards have yet to be tested while still being listed as supported. If you run into an issue please create an issue on the main Lingua Franca repo and assign to Eggsrael
+:::
+
+Lingua Franca's Rust target supports ESP32 microcontrollers. When a board is specified, the generated program is a `no_std` program that runs on [Embassy](https://embassy.dev), using [`esp-hal`](https://docs.espressif.com/projects/rust/). It has been tested on hardware with both Xtensa and RISC-V chips, but not on every chip listed below.
+
+## Supported boards
+
+Set `board` to one of the following chips:
+
+| `board` | Architecture | Rust target |
+|---|---|---|
+| `esp32` | Xtensa | `xtensa-esp32-none-elf` |
+| `esp32s2` | Xtensa | `xtensa-esp32s2-none-elf` |
+| `esp32s3` | Xtensa | `xtensa-esp32s3-none-elf` |
+| `esp32c2` | RISC-V | `riscv32imc-unknown-none-elf` |
+| `esp32c3` | RISC-V | `riscv32imc-unknown-none-elf` |
+| `esp32c6` | RISC-V | `riscv32imac-unknown-none-elf` |
+| `esp32h2` | RISC-V | `riscv32imac-unknown-none-elf` |
+
+## Prerequisites
+
+- [Rust](https://rustup.rs), installed with `rustup`.
+- [`espflash`](https://github.com/esp-rs/espflash), which flashes the board:
+
+```
+cargo install espflash --locked
+```
+
+Xtensa chips also need the `esp` Rust toolchain, which is installed by [`espup`](https://github.com/esp-rs/espup). The `export-esp.sh` script has to be sourced in each shell that you build from:
+
+```
+cargo install espup --locked
+espup install
+. ~/export-esp.sh
+```
+
+RISC-V chips use the stable toolchain. Add the Rust target of your chip, for example for the ESP32-C6:
+
+```
+rustup target add riscv32imac-unknown-none-elf
+```
+
+## Writing a simple program
+
+This program blinks an LED that is connected to GPIO2:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "esp32"
+  },
+  edition: "2024",
+}
+
+// File-level preamble: emitted into the `globals` module, visible from every reactor.
+preamble {=
+  pub use esp_hal::gpio::{Level, Output, OutputConfig};
+  pub use esp_hal::peripherals;
+
+  pub fn led_pin() -> peripherals::GPIO2<'static> {
+    unsafe { peripherals::GPIO2::steal() }
+  }
+=}
+
+reactor Blinky(period: time = 1000 ms) {
+  state led: {= Option<Output<'static>> =} = {= None =}
+  timer t(0, period)
+
+  reaction(startup) {=
+    self.led = Some(Output::new(led_pin(), Level::Low, OutputConfig::default()));
+  =}
+
+  reaction(t) {=
+    if let Some(led) = self.led.as_mut() {
+      led.toggle();
+    }
+  =}
+}
+
+main reactor {
+  blinky = new Blinky()
+}
+```
+
+If you want to test this example you will need to change the board and use whatever pin, `GPIO2` in this case, is connected to your LED. Looking at this example program we can see some of the quirks of how Lingua Franca's Rust target handles hardware. For those familiar with Embassy or other Rust HAL crates you may notice that the `peripherals` struct does not exist in the `main` reactor.
+
+In an ordinary `esp-hal` program, `main` calls `esp_hal::init`, which returns a `Peripherals` struct, and each pin is moved out of that struct to the code that uses it. In a Lingua Franca program, the generated Rust `main` does this initialization itself and keeps the peripherals, so there is no `peripherals` value for the `main` reactor, or any other reactor, to take pins from. Instead, `led_pin()` in the preamble obtains the pin with `steal()`. This is `unsafe` because Rust's ownership rules no longer guarantee that a pin has a single owner: nothing stops two reactors from stealing the same pin and driving it in conflicting ways. Make sure that each pin is used by only one reactor. The generated `main` also uses `TIMG0` and `FROM_CPU_INTR0` to run Embassy, so do not steal those.
+
+The pin is configured in the reaction to `startup` and kept in the `led` state variable. A state variable needs a value before `startup` runs, so `led` has the type `Option<Output<'static>>` and starts out as `None`. The reaction to the timer toggles the LED once it has been set.
+
+The file-level `preamble` is placed in a module named `globals`, which is imported into every reactor. Items have to be declared `pub` (or `pub use`) to be visible in reactions, which is why `led_pin` and the imports are all `pub`.
+
+:::note
+The Rust target generates embedded programs when `platform` has a `board`. A platform name on its own, as in `platform: "esp32"`, does not select a board.
+:::
+
+## Building and flashing
+
+Compile the program with `lfc`:
+
+```
+lfc src/EspBlinky.lf
+```
+
+This generates a Cargo project in `src-gen/EspBlinky` and builds it. `lfc` does not flash the board. To do so, run the following from the generated project:
+
+```
+cd src-gen/EspBlinky
+cargo run
+```
+
+Cargo flashes the board with `espflash` and then shows its serial output. If you set `build-type` to something other than `Debug`, pass the matching profile to Cargo, for example `cargo run --release` for `build-type: Release`.
+
+The `port`, `baud-rate` and `flash` platform options have no effect in the Rust target.
+
+## Heap size
+
+The runtime allocates reactors and events on a heap of fixed size. The default is 32 KiB. Use the `heap-size` target property to change it. The value is in KiB and must be greater than 0:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "esp32"
+  },
+  heap-size: 64
+}
+```
+
+## Board crates
+
+`lfc` adds the crates that the board needs, such as `esp-hal`, to the generated `Cargo.toml`. More can be added using [`cargo-dependencies`](../reference/target-declaration.mdx#cargo-dependencies). They must support `no_std`.
+
+An entry for a crate that `lfc` already adds replaces that entry entirely, including its features. Repeat the features that are still needed:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "esp32"
+  },
+  cargo-dependencies: {
+    esp-hal: {
+      version: "~1.2",
+      features: ["esp32", "unstable"]
+    }
+  }
+}
+```
+
+To print to the serial port, add `esp-println` with a feature for your chip.

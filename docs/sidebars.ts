@@ -159,7 +159,7 @@ const sidebars: SidebarsConfig = {
         {
             "type": "doc",
             "id": "reference/docker-support"
-        },  
+        },
         {
           "type": "doc",
           "id": "reference/expressions"
@@ -211,6 +211,14 @@ const sidebars: SidebarsConfig = {
         {
           "type": "doc",
           "id": "embedded/flexpret"
+        },
+        {
+          "type": "doc",
+          "id": "embedded/stm32"
+        },
+        {
+          "type": "doc",
+          "id": "embedded/esp32"
         }
       ]
     },

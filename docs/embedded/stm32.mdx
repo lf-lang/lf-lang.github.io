@@ -1,0 +1,150 @@
+---
+title: STM32
+description: Developing LF Programs for STM32.
+---
+
+
+# Overview
+
+:::warning
+Hardware support for the Rust target is still under development. Many boards have yet to be tested while still being listed as supported. If you run into an issue please create an issue on the main Lingua Franca repo and assign to Eggsrael
+:::
+
+
+Lingua Franca's Rust target supports STM32 microcontrollers. When a board is specified, the generated program is a `no_std` program that runs on [Embassy](https://embassy.dev), using [`embassy-stm32`](https://docs.embassy.dev/embassy-stm32/). It has been tested on STM32 hardware, but not on every family listed below.
+
+## Supported boards
+
+Set `board` to the full part number of the chip, such as `stm32f411re`. The name of a family, such as `stm32f4`, is not enough. The part must be one of the [chips supported by `embassy-stm32`](https://docs.embassy.dev/embassy-stm32/). The Rust target is chosen by family:
+
+| Family | Rust target |
+|---|---|
+| `stm32c0`, `stm32f0`, `stm32g0`, `stm32l0`, `stm32u0`, `stm32wb0` | `thumbv6m-none-eabi` |
+| `stm32f1`, `stm32f2`, `stm32l1` | `thumbv7m-none-eabi` |
+| `stm32wl` | `thumbv7em-none-eabi` |
+| `stm32f3`, `stm32f4`, `stm32f7`, `stm32g4`, `stm32h7`, `stm32l4`, `stm32wb` | `thumbv7em-none-eabihf` |
+| `stm32h5`, `stm32l5`, `stm32u3`, `stm32u5`, `stm32wba` | `thumbv8m.main-none-eabihf` |
+| `stm32n6` | `thumbv8.1m.main-none-eabihf` |
+
+Some chips, such as the STM32G474 and STM32L552, can be configured with one or two flash banks. For these chips, add the `single-bank` or `dual-bank` feature to `embassy-stm32`, as described in [Board crates](#board-crates). Otherwise, the build fails with a message that asks for one of them.
+
+## Prerequisites
+
+- [Rust](https://rustup.rs), installed with `rustup`. The generated project uses the stable toolchain.
+- The Rust target of your chip, for example for the STM32F4 family:
+
+```
+rustup target add thumbv7em-none-eabihf
+```
+
+- [`probe-rs`](https://probe.rs/docs/getting-started/installation/), which flashes the board, and a debug probe that it supports. Nucleo and Discovery boards have one built in.
+
+## Writing a simple program
+
+This program blinks the user LED (PA5) of a Nucleo-L476RG board:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "stm32l476rg"
+  },
+  edition: "2024",
+}
+
+// File-level preamble: emitted into the `globals` module, visible from every reactor.
+preamble {=
+  pub use embassy_stm32::gpio::{Level, Output, Speed};
+  pub use embassy_stm32::peripherals;
+
+  pub fn led_pin() -> embassy_stm32::Peri<'static, peripherals::PA5> {
+    unsafe { peripherals::PA5::steal() }
+  }
+=}
+
+reactor Blinky(period: time = 1000 ms) {
+  state led: {= Option<Output<'static>> =} = {= None =}
+  timer t(0, period)
+
+  reaction(startup) {=
+    self.led = Some(Output::new(led_pin(), Level::Low, Speed::Low));
+  =}
+
+  reaction(t) {=
+    if let Some(led) = self.led.as_mut() {
+      led.toggle();
+    }
+  =}
+}
+
+main reactor {
+  blinky = new Blinky()
+}
+```
+
+If you want to test this example you will need to change the board and use whatever pin, `PA5` in this case, is connected to your LED. Looking at this example program we can see some of the quirks of how Lingua Franca's Rust target handles hardware. For those familiar with Embassy or other Rust HAL crates you may notice that the `peripherals` struct does not exist in the `main` reactor.
+
+In an ordinary Embassy program, `main` calls `embassy_stm32::init`, which returns a `Peripherals` struct, and each pin is moved out of that struct to the code that uses it. In a Lingua Franca program, the generated Rust `main` does this initialization itself and keeps the peripherals, so there is no `peripherals` value for the `main` reactor, or any other reactor, to take pins from. Instead, `led_pin()` in the preamble obtains the pin with `steal()`. This is `unsafe` because Rust's ownership rules no longer guarantee that a pin has a single owner: nothing stops two reactors from stealing the same pin and driving it in conflicting ways. Make sure that each pin is used by only one reactor.
+
+The pin is configured in the reaction to `startup` and kept in the `led` state variable. A state variable needs a value before `startup` runs, so `led` has the type `Option<Output<'static>>` and starts out as `None`. The reaction to the timer toggles the LED once it has been set.
+
+The file-level `preamble` is placed in a module named `globals`, which is imported into every reactor. Items have to be declared `pub` (or `pub use`) to be visible in reactions, which is why `led_pin` and the imports are all `pub`. 
+
+
+
+:::note
+The Rust target generates embedded programs when `platform` has a `board`. A platform name on its own, as in `platform: "stm32f411re"`, does not select a board.
+:::
+
+## Building and flashing
+
+Compile the program with `lfc`:
+
+```
+lfc src/StmBlinky.lf
+```
+
+This generates a Cargo project in `src-gen/StmBlinky` and builds it. `lfc` does not flash the board. To do so, run the following from the generated project:
+
+```
+cd src-gen/StmBlinky
+cargo run
+```
+
+Cargo flashes the board with `probe-rs`, using the part number as the chip name. If you set `build-type` to something other than `Debug`, pass the matching profile to Cargo, for example `cargo run --release` for `build-type: Release`.
+
+The `port`, `baud-rate` and `flash` platform options have no effect in the Rust target.
+
+## Heap size
+
+The runtime allocates reactors and events on a heap of fixed size. The default is 32 KiB. Use the `heap-size` target property to change it. The value is in KiB and must be greater than 0:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "stm32f411re"
+  },
+  heap-size: 64
+}
+```
+
+Make sure that the heap fits in the RAM of your chip. Several small STM32 parts have less than 32 KiB of RAM, and need a smaller `heap-size`. If the program does not fit in flash, set `build-type: MinSizeRel`. Chips with very little flash, such as 32 KiB, may still be too small.
+
+## Board crates
+
+`lfc` adds the crates that the board needs, such as `embassy-stm32`, to the generated `Cargo.toml`. More can be added using [`cargo-dependencies`](../reference/target-declaration.mdx#cargo-dependencies). They must support `no_std`.
+
+An entry for a crate that `lfc` already adds replaces that entry entirely, including its features. Repeat the features that are still needed:
+
+```lf-rust
+target Rust {
+  platform: {
+    board: "stm32f411re"
+  },
+  cargo-dependencies: {
+    embassy-stm32: {
+      version: "0.4",
+      features: ["stm32f411re", "time-driver-any", "memory-x", "exti"]
+    }
+  }
+}
+```
