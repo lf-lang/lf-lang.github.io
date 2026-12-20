@@ -1,5 +1,3 @@
-target uC
-
 reactor Destination {
   input x: int
   input y: int

@@ -1,4 +1,3 @@
-target uC;
 import Physical from "../Physical.ulf";
 @platform("Native")
 main reactor {

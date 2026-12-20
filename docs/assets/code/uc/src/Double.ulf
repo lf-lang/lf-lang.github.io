@@ -1,5 +1,3 @@
-target uC
-
 reactor Double {
   input x: int
   output y: int

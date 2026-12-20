@@ -1,5 +1,3 @@
-target uC
-
 import Deadline from "Deadline.ulf"
 
 preamble {=

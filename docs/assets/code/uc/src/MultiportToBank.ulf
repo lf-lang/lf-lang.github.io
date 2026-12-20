@@ -1,5 +1,3 @@
-target uC
-
 reactor Source {
   output[3] out: int
 

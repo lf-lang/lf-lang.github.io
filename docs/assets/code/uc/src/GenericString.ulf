@@ -1,5 +1,3 @@
-target uC
-
 import Delay from "GenericDelay.ulf"
 
 main reactor {

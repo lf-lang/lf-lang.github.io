@@ -1,5 +1,3 @@
-target uC
-
 import Double from "../Double.ulf";
 
 @platform("Native")

@@ -1,4 +1,3 @@
-target uC;
 main reactor(p:hello_t("Earth", 42)) {
     preamble {=
         typedef struct hello_t {

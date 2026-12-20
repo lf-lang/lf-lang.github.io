@@ -1,5 +1,3 @@
-target uC
-
 reactor Scale(factor: int = 2) {
   input x: int
   output y: int

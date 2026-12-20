@@ -1,5 +1,3 @@
-target uC
-
 @platform("Native")
 main reactor TimeLag {
   timer t(0, 1 s)

@@ -1,5 +1,3 @@
-target uC
-
 @platform("Native")
 main reactor SlowingClock(start: time = 100 ms, incr: time = 100 ms) {
   state interval: time = start

@@ -1,4 +1,3 @@
-target uC;
 reactor Sparse {
   input[100] in: int
   reaction(in) {=

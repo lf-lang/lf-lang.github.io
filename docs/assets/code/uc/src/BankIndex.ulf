@@ -1,4 +1,3 @@
-target uC;
 reactor A(bank_index:int = 0, value:int = 0) {
   reaction (startup) {=
     printf("bank_index: %d, value: %d\n", self->bank_index, self->value);

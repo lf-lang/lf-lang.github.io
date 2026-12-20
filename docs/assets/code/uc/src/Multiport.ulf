@@ -1,4 +1,3 @@
-target uC;
 reactor Source {
   output[4] out:int;
   reaction(startup) -> out {=

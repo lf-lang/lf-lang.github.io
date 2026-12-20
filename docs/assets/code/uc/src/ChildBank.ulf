@@ -1,4 +1,3 @@
-target uC;
 reactor Child (
   bank_index:int = 0
 ) {

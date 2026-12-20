@@ -1,4 +1,3 @@
-target uC;
 reactor Physical {
   input x:int;
   @max_pending_events(1)

@@ -1,5 +1,3 @@
-target uC
-
 import Count from "../Count.ulf";
 import TestCount from "../TestCount.ulf";
 

@@ -1,11 +1,3 @@
-target uC {
-    cmake: false,
-    compiler: "cc",
-    flags: "-O3",
-    fast: true,
-    logging: log,
-    timeout: 1 secs
-};
 import Count from "../Count.ulf";
 import Double from "../Double.ulf";
 import Destination from "../Destination.ulf";

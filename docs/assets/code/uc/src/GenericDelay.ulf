@@ -1,5 +1,3 @@
-target uC
-
 reactor Delay<T>(delay: time = 0) {
   input in: T
   output out: T

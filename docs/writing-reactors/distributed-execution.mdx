@@ -13,7 +13,7 @@ import {
 
 :::note
 
-Distributed execution of Lingua Franca programs has been tested on macOS, Linux, and a number of embedded platforms; there are no plans currently to support Windows systems. Distributed execution is supported for targets `C`, `uC`, `CCpp`, and `Python`. Basic capabilities exist for the `TypeScript` target as well, but only **centralized** coordination is currently supported; decentralized coordination is not yet implemented for TypeScript.
+Distributed execution of Lingua Franca programs has been tested on macOS, Linux, and a number of embedded platforms; there are no plans currently to support Windows systems. Distributed execution is supported for targets `C`, `CCpp`, and `Python` and for Micro-LF (`.ulf` file extension). For Micro-LF, only **decentralized** coordination is currently supported. Basic capabilities exist for the `TypeScript` target as well, but only **centralized** coordination is currently supported; decentralized coordination is not yet implemented for TypeScript.
 
 :::
 
@@ -27,11 +27,11 @@ See [containerized execution](../reference/docker-support.mdx).
 </ShowOnly>
 
 <ShowOnly uc>
-The `uC` target, unlike the others, does not have an RTI.
+For Micro-LF, unlike the others, there is no RTI.
 It uses peer-to-peer gossip protocols for coordination.
 There is no centralized coordination.
 
-Also, unlike the other targets, `uC` is designed to work on a variety of
+Also, unlike the other targets, Micro-LF is designed to work on a variety of
 embedded platforms using a variety of communication protocols.
 The `Native` platform is a Linux or macOS system that is used for development and testing
 and, like the other targets, uses TCP/IP for communication.
@@ -61,42 +61,53 @@ import TS_Federated from '../assets/code/ts/src/Federated.lf';
 The `federated` keyword tells the code generator that the program is to be split into several distinct programs, one for each top-level reactor.
 
 <ShowOnly c py ts>
-When you run the code generator `lfc` on `src/Federated.lf` containing the above code, the following three programs will appear:
+When you run the code generator `lfc` on `src/Federated.lf` containing the above code, the following three executable programs will appear:
 
-
-<ShowIfs>
-  <ShowIf c py>
-
-  ```
-  fed-gen/Federated/bin/federated__s
-  fed-gen/Federated/bin/federated__d
-  fed-gen/Federated/bin/RTI
-  ```
-
-  </ShowIf>
-  <ShowIf ts>
-
-  ```
-  src-gen/dist/Federated/Federated_s.js
-  src-gen/dist/Federated/Federated_d.js
-  ```
-
-  </ShowIf>
-</ShowIfs>
+```
+fed-gen/Federated/bin/federate__c
+fed-gen/Federated/bin/federate__d
+fed-gen/Federated/bin/RTI
+```
 
 In addition, a shell script `bin/Federated` is generated, which is a `bash` script that launches the RTI and the two other programs on the local host.
 
 </ShowOnly>
 <ShowOnly uc>
-When you run the code generator and compiler using `ulfc` on `src/Federated.lf` containing the above code, the following programs will appear:
+When you run the code generator and compiler using `ulfc-dev` on `src/Federated.lf` containing the above code, the following source directories will appear:
 
 ```
-src-gen/Federated/s/build/Federated_s
-src-gen/Federated/d/build/Federated_d
+src-gen/Federated/c/
+src-gen/Federated/d/
 ```
 
-These are executable binaries.
-In addition, a shell script `bin/Federated` is generated, which is a `bash` script that launches the two programs on the local host.
+In addition, two executable binaries appear:
+
+```
+bin/Federated_c
+bin/Federated_d
+```
+
+If you run these, for example as follows:
+
+```
+> bin/Federated_c &
+> bin/Federated_d
+```
+
+(The first is put in the background to enable running the second in the same terminal.)
+Then you should see output like the following:
+
+```
+Received: 0 at 0
+Received: 1 at 1000000000
+Received: 2 at 2000000000
+Received: 3 at 3000000000
+Received: 4 at 4000000000
+Received: 5 at 5000000000
+```
+
+(There will be additional information printed.)
+
 </ShowOnly>
 
 The root name, `Federated`, is the name of the .lf file from which these are generated (and the name of the main reactor, which is required to match if it is specified). The suffixes "\_s" and "\_d" come from the names of the top-level instances. There will always be one federate for each top-level reactor instance.

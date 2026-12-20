@@ -1,5 +1,3 @@
-target uC
-
 @platform("Native")
 @timeout(3 sec)
 main reactor Alignment {

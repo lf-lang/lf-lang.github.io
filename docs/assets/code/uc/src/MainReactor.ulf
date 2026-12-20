@@ -1,4 +1,3 @@
-target uC
 reactor ReactorA {
   output output_port: int
   @label("timer (offset, period)")

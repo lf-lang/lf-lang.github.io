@@ -1,5 +1,3 @@
-target uC
-
 import Count, Print from "Federated.ulf"
 
 @timeout(5sec)

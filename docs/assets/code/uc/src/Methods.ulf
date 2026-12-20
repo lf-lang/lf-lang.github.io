@@ -1,5 +1,3 @@
-target uC
-
 main reactor Methods {
   state foo: int = 2
 

@@ -1,5 +1,3 @@
-target uC
-
 reactor Count {
   state count: int = 0
   output y: int

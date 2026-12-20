@@ -1,7 +1,3 @@
-target uC {
-    timeout: 1 sec,
-    fast: true
-}
 import Count from "../Count.ulf";
 import Scale from "../Scale.ulf";
 import TestCount from "../TestCount.ulf";

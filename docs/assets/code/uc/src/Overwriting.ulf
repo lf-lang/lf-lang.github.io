@@ -1,5 +1,3 @@
-target uC
-
 reactor Overwriting {
   output y: int
   state s: int = 0

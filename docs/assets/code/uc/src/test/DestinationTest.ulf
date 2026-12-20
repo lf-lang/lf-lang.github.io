@@ -1,5 +1,3 @@
-target uC
-
 import Destination from "../Destination.ulf";
 
 @platform("Native")
