@@ -1,6 +1,6 @@
 target uC
 
-import Count from "Federated.lf"
+import Count from "Federated.ulf"
 
 reactor PrintTimer {
     timer t(0, 1 sec)

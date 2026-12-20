@@ -52,7 +52,7 @@ import FederatedSVG from "./../assets/images/diagrams/Federated.svg"
 <FederatedSVG title="Federated example" width="300" role="img" />
 
 import C_Federated from '../assets/code/c/src/Federated.lf';
-import UC_Federated from '../assets/code/uc/src/Federated.lf';
+import UC_Federated from '../assets/code/uc/src/Federated.ulf';
 import Py_Federated from '../assets/code/py/src/Federated.lf';
 import TS_Federated from '../assets/code/ts/src/Federated.lf';
 
@@ -371,23 +371,23 @@ At the other extreme, a maxwait of zero is OK for any federate where:
 3. The federate has only one input port, and it has no local timers or actions.
 
 The use of `after` provides a design style similar to **logical execution time** (**LET**).
-If the value of the `after` delay on each connection exceeds the sum of the [clock synchronization](#clock-synchronization) error _E_, a bound _L_ on the network latency, and the time lag on the sender _D_ (the physical time at which it sends the message minus the timestamp of the message),
+If the value of the `after` delay on each connection exceeds the sum of a bound _L_ on the network latency, the [clock synchronization](#clock-synchronization) error _E_, and the execution time overhead _X_ at the sender and receiver (collectively called **LEX**),
 then messages will have arrived by physical time _t_ before the federate is ready to advance to tag _g_=(_t_,_m_).
-Hence, `@maxwait(0)` is adequate.
-(Note that the sender's time lag _D_ can be enforced by using a `deadline`.)
+In this case, `@maxwait(0)` is adequate.
+(Note that execution time overhead at the sender can be enforced by using a `deadline`.)
 
 If these bounds are exceeded, however, then there is risk that a message with tag _g_ will arrive after the federate has advanced to tag _g_ or beyond.
 Such a message is said to be **tardy**.
 It is considered a fault and is managed by fault handler, as we will explain below.
 
-A simple example using this LET-like principle is:
+A simple example using the LET principle is:
 
 import DecentralizedTimerAfterSVG from "./../assets/images/diagrams/DecentralizedTimerAfter.svg"
 
 <DecentralizedTimerAfterSVG title="LET example" width="400" role="img" />
 
 import C_DecentralizedTimerAfter from '../assets/code/c/src/DecentralizedTimerAfter.lf';
-import UC_DecentralizedTimerAfter from '../assets/code/uc/src/DecentralizedTimerAfter.lf';
+import UC_DecentralizedTimerAfter from '../assets/code/uc/src/DecentralizedTimerAfter.ulf';
 import Py_DecentralizedTimerAfter from '../assets/code/py/src/DecentralizedTimerAfter.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedTimerAfter} uc={UC_DecentralizedTimerAfter} py={Py_DecentralizedTimerAfter} ts={"DecentralizedTimerAfter.lf missing for TypeScript"} lf />
@@ -397,23 +397,25 @@ The messages from federate `c` are sent at logical times 0, 1s, 2s, etc., but ar
 The timer in the destination `PrintTimer` reactor has an offset of 10ms, matching the `after` delay, so it will be wanting to advance its logical time to those same values.
 As long as the messages from federate `c` arrive before the destination reactor commits to those values, they will be processed simultaneously with the timer events.
 
-Because of the `after` delay, the runtime system has approximately 10 ms in physical time to accomplish the delivery of the message.  If you reduce the `after` delay and the timer offset to, say, 10us, then you will see the warnings.
-The timer event is very likely to be processed before the message has arrived.
-When the message finally arrives, it will be **tardy**, resulting in a **safe-to-process (STP) violation**. 
+Because of the `after` delay, the runtime system has approximately 10 ms in physical time to accomplish the delivery of the message.  If you reduce the `after` delay and the timer offset to, say, 10us, then
+the timer event is very likely to be processed before the message has arrived.
+In this case, the error message "Timer ticked without input message" will be printed.
+When the message finally arrives, it will be **tardy**, resulting in a **safe-to-process (STP) violation**.
 With the above program, this will cause a warning to be printed; the message will be processed at the earliest possible logical time, typically one microstep after the latest timer tick.
 We will show below how to catch this violation and handle it.
 
 The timer in `PrintTimer` enables the reactor to detect the missing message before it has arrived.
 The tardy handler will be invoked only after the message arrives, if it ever arrives, but the reaction to the timer
 will be invoked on time because of the `maxwait` of zero.
-If the reaction is modified to observe the input defined in the `Print` base class,
-it can check whether the message arrived on time, and if not, handle the fault immediately, rather than
+The reaction to the timer observes the input defined in the `Print` base class and
+checks whether the message arrived on time.
+If not, it can handle the fault immediately (in this case by printing an error message), rather than
 waiting for the tardy message to arrive.
 
 An alternative to the `after` delays is to add a bounded **maxwait** to downstream federates, as in the following example:
 
 import C_DecentralizedTimerSTA from '../assets/code/c/src/DecentralizedTimerSTA.lf';
-import UC_DecentralizedTimerSTA from '../assets/code/uc/src/DecentralizedTimerSTA.lf';
+import UC_DecentralizedTimerSTA from '../assets/code/uc/src/DecentralizedTimerSTA.ulf';
 import Py_DecentralizedTimerSTA from '../assets/code/py/src/DecentralizedTimerSTA.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedTimerSTA} uc={UC_DecentralizedTimerSTA} py={Py_DecentralizedTimerSTA} ts={"DecentralizedTimerSTA.lf missing for TypeScript"} lf />
@@ -465,21 +467,37 @@ which has two fields, a timestamp `time` and a microstep `microstep`. The code c
 For example:
 
 import C_DecentralizedTimerHandler from '../assets/code/c/src/DecentralizedTimerHandler.lf';
-import UC_DecentralizedTimerHandler from '../assets/code/uc/src/DecentralizedTimerHandler.lf';
+import UC_DecentralizedTimerHandler from '../assets/code/uc/src/DecentralizedTimerHandler.ulf';
 import Py_DecentralizedTimerHandler from '../assets/code/py/src/DecentralizedTimerHandler.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedTimerHandler} uc={UC_DecentralizedTimerHandler} py={Py_DecentralizedTimerHandler} ts={"DecentralizedTimerHandler.lf missing for TypeScript"} lf />
 
 If you change the `maxwait` to, say, 10 us, you will likely see the handler getting invoked.
 
-If no `tardy` handler is provided, the message will be processed at the earliest possible logical time, typically one microstep after the latest tag processed, and an error message will be issued.
-To suppress the error message and process the message as if it were on time, you can provide a blank `tardy` handler, like this:
+The tag at which the tardy handler is invoked will be the earliest possible tag, typically one microstep after the latest tag processed. Note that this choice of semantics ensures that messages that arrive on any given network channel will always be processed in tag order, even if they are tardy.
+An alternative semantics might have been to assign a tag based on the physical time of arrival, but this can violate the tag order guarantee. For example, a tardy message may be followed by one that is not tardy because, at the physical time at which the second message arrives, the runtime system has not yet advanced to its intended tag.
+But its intended tag could be earlier than the physical time at which the first message arrived.
+
+If no `tardy` handler is provided, an error message will be issued, and the message will be processed using the regular reaction body.
+Like a tardy handler, the regular reaction body will be invoked at the earliest possible tag, typically one microstep after the latest tag processed.
+To suppress the error message and process the message as if it were on time, using the regular reaction body, you can provide a blank `tardy` handler, like this:
 
 ```lf
 reaction(in) {=
     // User code
 =} tardy
 ```
+
+### Tardy Terminology
+
+We use the term "**tardy**" rather than its synonym "**late**" to distinguish two different types of faults.
+A network message is "tardy" if it is received after the destination federate has already advanced its tag to a value greater or equal to the tag of the message.
+A network message is "late" if its physical time of arrival makes it impossible to meet the deadline of a reaction triggered by the message.
+
+A reaction invocation is "**tardy**" if its triggering event(s) have intended tags earlier than the current tag of the runtime system, the tag at which the reaction or tardy handler is invoked.
+A reaction invocation is "late" if the physical time of the reaction invocation is greater than the current logical time of the runtime system by an amount greater than the deadline of the reaction.
+
+A network message may be tardy and late, tardy only, late only, or neither.
 
 ### Zero-Delay Cycles
 
@@ -524,7 +542,7 @@ import DecentralizedZeroDelayLoopWithCheckerSVG from "./../assets/images/diagram
 <DecentralizedZeroDelayLoopWithCheckerSVG title="Lingua Franca diagram: DecentralizedZeroDelayLoopWithChecker" role="img" width="500" />
 
 import C_DecentralizedZeroDelayLoopWithChecker from '../assets/code/c/src/DecentralizedZeroDelayLoopWithChecker.lf';
-import UC_DecentralizedZeroDelayLoopWithChecker from '../assets/code/uc/src/DecentralizedZeroDelayLoopWithChecker.lf';
+import UC_DecentralizedZeroDelayLoopWithChecker from '../assets/code/uc/src/DecentralizedZeroDelayLoopWithChecker.ulf';
 import Py_DecentralizedZeroDelayLoopWithChecker from '../assets/code/py/src/DecentralizedZeroDelayLoopWithChecker.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedZeroDelayLoopWithChecker} uc={UC_DecentralizedZeroDelayLoopWithChecker} py={Py_DecentralizedZeroDelayLoopWithChecker} ts={"DecentralizedZeroDelayLoopWithChecker.lf missing for TypeScript"} lf />

@@ -3,7 +3,7 @@
  * Success of the test is compiling and running.
  */
 target uC
-import Cos from "../lib/Cos.lf"
+import Cos from "../lib/Cos.ulf"
 preamble {=
     #include <math.h>
 =}

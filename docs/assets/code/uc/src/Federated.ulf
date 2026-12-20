@@ -14,7 +14,7 @@ reactor Print {
   input in: int
 
   reaction(in) {=
-    instant_t current_tag = env->get_logical_time(env);
+    instant_t current_tag = env->get_elapsed_logical_time(env);
     printf("Received: %d at %lld\n", in->value, current_tag);
   =}
 }

@@ -1,6 +1,6 @@
 target uC
 
-import Deadline from "Deadline.lf"
+import Deadline from "Deadline.ulf"
 
 preamble {=
   // For lf_sleep(), a reactor-c function.

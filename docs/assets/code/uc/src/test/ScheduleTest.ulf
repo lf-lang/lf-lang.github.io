@@ -1,6 +1,6 @@
 target uC
-import Schedule from "../Schedule.lf"
-import Count from "../Count.lf"
+import Schedule from "../Schedule.ulf"
+import Count from "../Count.ulf"
 
 @platform("Native")
 @timeout(1 sec)

@@ -1,7 +1,7 @@
 target uC
 
-import Count from "../Count.lf";
-import TestCount from "../TestCount.lf";
+import Count from "../Count.ulf";
+import TestCount from "../TestCount.ulf";
 
 reactor A {
     input a:int;

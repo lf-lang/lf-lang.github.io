@@ -1,11 +1,12 @@
-target uC
-
-import Count, Print from "Federated.lf"
+import Count, Print from "Federated.ulf"
 
 reactor PrintTimer extends Print {
-    timer t(0, 1 sec)
+    timer t(10 ms, 1 sec)
 
-    reaction(t) {=
+    reaction(t) in {=
+        if (!in->is_present) {
+            lf_print_error("Timer ticked without input message.");
+        }
         instant_t elapsed = env->get_elapsed_logical_time(env);
         printf("Timer ticked at %lld\n", elapsed);
     =}
@@ -15,7 +16,7 @@ reactor PrintTimer extends Print {
 @timeout(5sec)
 federated reactor {
     c = new Count()
-    @maxwait(10 ms)
+    @maxwait(0)
     p = new PrintTimer()
-    c.out -> p.in
+    c.out -> p.in after 10 ms
 }

@@ -35,7 +35,7 @@ In some targets, the reaction body may be omitted and the body can be defined na
 A reactor may have multiple reactions, and more than one reaction may be enabled at any given tag. In Lingua Franca semantics, if two or more reactions of the same reactor are **simultaneously enabled**, then they will be invoked sequentially in the order in which they are declared. More strongly, the reactions of a reactor are **mutually exclusive** and are invoked in tag order primarily and declaration order secondarily. Consider the following example:
 
 import C_Alignment from '../assets/code/c/src/Alignment.lf';
-import UC_Alignment from '../assets/code/uc/src/Alignment.lf';
+import UC_Alignment from '../assets/code/uc/src/Alignment.ulf';
 import Cpp_Alignment from '../assets/code/cpp/src/Alignment.lf';
 import Py_Alignment from '../assets/code/py/src/Alignment.lf';
 import Rs_Alignment from '../assets/code/rs/src/Alignment.lf';
@@ -50,7 +50,7 @@ Every 100 ms, this increments the state variable `s` by 1, every 200 ms, it decr
 Just as the reactions of the `Alignment` reactor overwrite the state variable `s`, logically simultaneous reactions can overwrite outputs. Consider the following example:
 
 import C_Overwriting from '../assets/code/c/src/Overwriting.lf';
-import UC_Overwriting from '../assets/code/uc/src/Overwriting.lf';
+import UC_Overwriting from '../assets/code/uc/src/Overwriting.ulf';
 import Cpp_Overwriting from '../assets/code/cpp/src/Overwriting.lf';
 import Py_Overwriting from '../assets/code/py/src/Overwriting.lf';
 import Rs_Overwriting from '../assets/code/rs/src/Overwriting.lf';
@@ -65,7 +65,7 @@ Here, the reaction to `t1` will set the output to 1 or 2, but every time it sets
 A reaction may be triggered by an input to the reactor, but also by an output of a contained reactor, as illustrated in the following example:
 
 import C_Contained from '../assets/code/c/src/Contained.lf';
-import UC_Contained from '../assets/code/uc/src/Contained.lf';
+import UC_Contained from '../assets/code/uc/src/Contained.ulf';
 import Cpp_Contained from '../assets/code/cpp/src/Contained.lf';
 import Py_Contained from '../assets/code/py/src/Contained.lf';
 import Rs_Contained from '../assets/code/rs/src/Contained.lf';
@@ -84,7 +84,7 @@ This instantiates the above `Overwriting` reactor and monitors its outputs.
 A reaction can set the input of a contained reactor, thereby triggering its reactions, as illustrated in the following example:
 
 import C_Triggering from '../assets/code/c/src/Triggering.lf';
-import UC_Triggering from '../assets/code/uc/src/Triggering.lf';
+import UC_Triggering from '../assets/code/uc/src/Triggering.ulf';
 import Cpp_Triggering from '../assets/code/cpp/src/Triggering.lf';
 import Py_Triggering from '../assets/code/py/src/Triggering.lf';
 import Rs_Triggering from '../assets/code/rs/src/Triggering.lf';

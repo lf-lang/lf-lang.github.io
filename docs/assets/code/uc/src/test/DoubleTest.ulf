@@ -1,6 +1,6 @@
 target uC
 
-import Double from "../Double.lf";
+import Double from "../Double.ulf";
 
 @platform("Native")
 main reactor {

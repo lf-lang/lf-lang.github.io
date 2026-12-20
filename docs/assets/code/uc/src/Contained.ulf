@@ -1,6 +1,6 @@
 target uC
 
-import Overwriting from "Overwriting.lf"
+import Overwriting from "Overwriting.ulf"
 
 @platform("Native")
 main reactor {

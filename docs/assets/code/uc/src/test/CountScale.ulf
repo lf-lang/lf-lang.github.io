@@ -1,8 +1,8 @@
 target uC
 
-import Count from "../Count.lf";
-import Scale from "../Scale.lf";
-import TestCount from "../TestCount.lf";
+import Count from "../Count.ulf";
+import Scale from "../Scale.ulf";
+import TestCount from "../TestCount.ulf";
 
 @platform("Native")
 @timeout(1 sec)

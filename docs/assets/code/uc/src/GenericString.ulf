@@ -1,6 +1,6 @@
 target uC
 
-import Delay from "GenericDelay.lf"
+import Delay from "GenericDelay.ulf"
 
 main reactor {
   d = new Delay<string>(delay = 100 ms)

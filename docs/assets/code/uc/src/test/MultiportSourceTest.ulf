@@ -1,7 +1,7 @@
  // Check bank of reactors sending to bank of reactors.
 target uC
 
-import MultiportSource from "../MultiportSource.lf";
+import MultiportSource from "../MultiportSource.ulf";
 reactor Destination(
     bank_index:int = 0
 ) {

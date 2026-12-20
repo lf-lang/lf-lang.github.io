@@ -1,6 +1,6 @@
 target uC
 
-import Count, Print from "Federated.lf"
+import Count, Print from "Federated.ulf"
 
 @timeout(5sec)
 @platform("native")

@@ -17,7 +17,7 @@ Reactors can contain instances of other reactors defined in the same file or in 
 and that the `TestCount` reactor from [Time and Timers](../writing-reactors/time-and-timers.mdx) is stored in `TestCount.lf`. Then the following program composes one instance of each of the three:
 
 import C_RegressionTest from '../assets/code/c/src/RegressionTest.lf';
-import UC_RegressionTest from '../assets/code/uc/src/RegressionTest.lf';
+import UC_RegressionTest from '../assets/code/uc/src/RegressionTest.ulf';
 import Cpp_RegressionTest from '../assets/code/cpp/src/RegressionTest.lf';
 import Py_RegressionTest from '../assets/code/py/src/RegressionTest.lf';
 import Rs_RegressionTest from '../assets/code/rs/src/RegressionTest.lf';
@@ -150,7 +150,7 @@ In the second form, the `<package/file>` specifies a [library file](../glossary/
 Reactors can be composed in arbitrarily deep hierarchies. For example, the following program combines the `Count` and `Scale` reactors within on `Container`:
 
 import C_Hierarchy from '../assets/code/c/src/Hierarchy.lf';
-import UC_Hierarchy from '../assets/code/uc/src/Hierarchy.lf';
+import UC_Hierarchy from '../assets/code/uc/src/Hierarchy.ulf';
 import Cpp_Hierarchy from '../assets/code/cpp/src/Hierarchy.lf';
 import Py_Hierarchy from '../assets/code/py/src/Hierarchy.lf';
 import Rs_Hierarchy from '../assets/code/rs/src/Hierarchy.lf';

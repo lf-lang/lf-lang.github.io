@@ -6,10 +6,10 @@ target uC {
     logging: log,
     timeout: 1 secs
 };
-import Count from "../Count.lf";
-import Double from "../Double.lf";
-import Destination from "../Destination.lf";
-import TestCount from "../TestCount.lf";
+import Count from "../Count.ulf";
+import Double from "../Double.ulf";
+import Destination from "../Destination.ulf";
+import TestCount from "../TestCount.ulf";
 
 main reactor {
     c = new Count();

@@ -8,7 +8,9 @@ import Count, Print from "Federated.lf"
 reactor PrintTimer extends Print {
   timer t(10 ms, 1 sec)
 
-  reaction(t) {=
+  reaction(t) inp {=
+    if (not inp.is_present):
+      lf.print_error("Timer ticked without input message.")
     print(
         f"Timer ticked at "
         f"({lf.time.logical_elapsed()}, {lf.tag().microstep})."

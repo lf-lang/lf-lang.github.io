@@ -2,9 +2,9 @@ target uC {
     timeout: 1 sec,
     fast: true
 }
-import Count from "../Count.lf";
-import Scale from "../Scale.lf";
-import TestCount from "../TestCount.lf";
+import Count from "../Count.ulf";
+import Scale from "../Scale.ulf";
+import TestCount from "../TestCount.ulf";
 
 reactor Container(stride:int(2)) {
     output y:int;

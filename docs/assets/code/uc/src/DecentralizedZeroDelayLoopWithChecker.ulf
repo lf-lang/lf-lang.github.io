@@ -1,6 +1,6 @@
 target uC
 
-import CountPrint, Double from "DecentralizedZeroDelayLoop.lf"
+import CountPrint, Double from "DecentralizedZeroDelayLoop.ulf"
 
 reactor CountPrintWithChecker extends CountPrint {
 

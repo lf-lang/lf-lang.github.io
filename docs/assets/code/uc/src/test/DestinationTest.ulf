@@ -1,6 +1,6 @@
 target uC
 
-import Destination from "../Destination.lf";
+import Destination from "../Destination.ulf";
 
 @platform("Native")
 main reactor {

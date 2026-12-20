@@ -1,5 +1,5 @@
 target uC
-import Sparse from "../Sparse.lf"
+import Sparse from "../Sparse.ulf"
 main reactor {
     s = new Sparse()
     reaction(startup) -> s.in {=

@@ -1,5 +1,5 @@
 target uC;
-import Physical from "../Physical.lf";
+import Physical from "../Physical.ulf";
 @platform("Native")
 main reactor {
     timer t(200 msec, 200 msec);

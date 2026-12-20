@@ -1,5 +1,5 @@
 target uC
-import Overwriting from "../Overwriting.lf";
+import Overwriting from "../Overwriting.ulf";
 @platform("Native")
 @timeout(1 sec)
 main reactor {
