@@ -9,11 +9,11 @@ reactor Count {
 }
 
 reactor Print {
-  input in: int
+  input inp: int
 
-  reaction(in) {=
-    instant_t current_tag = env->get_elapsed_logical_time(env);
-    printf("Received: %d at %lld\n", in->value, current_tag);
+  reaction(inp) {=
+    instant_t current_time = env->get_elapsed_logical_time(env);
+    printf("Received: %d at %lld\n", inp->value, current_time);
   =}
 }
 
@@ -22,5 +22,5 @@ reactor Print {
 federated reactor {
   c = new Count()
   p = new Print()
-  c.out -> p.in
+  c.out -> p.inp
 }

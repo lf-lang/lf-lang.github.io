@@ -16,8 +16,7 @@ reactor Print {
 
   reaction(inp) {=
     print(
-        f"Received: {inp.value} "
-        f"at ({lf.time.logical_elapsed()}, {lf.tag().microstep})"
+        f"Received: {inp.value} at {lf.time.logical_elapsed()}"
     )
   =}
 }

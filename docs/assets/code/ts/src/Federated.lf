@@ -14,7 +14,7 @@ reactor Print {
   input inp: number
 
   reaction(inp) {=
-    console.log(`Received: ${inp} at (${util.getElapsedLogicalTime().toString()}, ${util.getTag().microstep.toString()}));
+    console.log(`Received: ${inp} at ${util.getElapsedLogicalTime()}`);
   =}
 }
 

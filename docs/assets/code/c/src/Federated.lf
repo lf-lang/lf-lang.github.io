@@ -13,10 +13,8 @@ reactor Count {
 reactor Print {
   input inp: int
 
-  reaction(ip) {=
-    lf_print("Received: %d at (%lld, %d)", inp->value,
-        lf_time_logical_elapsed(), lf_tag().microstep
-    );
+  reaction(inp) {=
+    lf_print("Received: %d at %lld", inp->value, lf_time_logical_elapsed());
   =}
 }
 
