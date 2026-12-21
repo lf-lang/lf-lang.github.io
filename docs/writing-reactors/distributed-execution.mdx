@@ -118,8 +118,8 @@ Alternatively, you can manually execute the RTI followed by the two federate pro
 
 ```sh
 fed-gen/Federated/bin/RTI -n 2
-fed-gen/Federated/bin/federated__s
-fed-gen/Federated/bin/federated__d
+fed-gen/Federated/bin/federated__c
+fed-gen/Federated/bin/federated__p
 ```
 
 The `-n` argument to the `RTI` specifies that there it should expect two federates to join the federation.
@@ -136,27 +136,12 @@ which will split the terminal window into three panes, one for each federate and
 
 <ShowOnly c py ts>
 You may have several federations running on the same machine(s) or even several instances of the same federation. In this case, it is necessary to distinguish between the federations. To accomplish this, you can pass a `-i` or `--id` parameter to the RTI and its federates with an identifier that is unique to the particular federation. For example,
-<ShowIfs>
-  <ShowIf c py>
 
-  ```sh
-  fed-gen/Federated/bin/RTI -n 2 -i myFederation
-  fed-gen/Federated/bin/federated__s -i myFederation
-  fed-gen/Federated/bin/federated__d -i myFederation
-  ```
-
-  </ShowIf>
-
-  <ShowIf ts>
-
-  ```sh
-  RTI -n 2 -i myFederation
-  node src-gen/Federated/dist/Federated_s.js -i myFederation
-  node src-gen/Federated/dist/Federated_d.js -i myFederation
-  ```
-
-  </ShowIf>
-</ShowIfs>
+```sh
+fed-gen/Federated/bin/RTI -n 2 -i myFederation
+fed-gen/Federated/bin/federate__c -i myFederation
+fed-gen/Federated/bin/federate__p -i myFederation
+```
 
 Each federate must have the same ID as the RTI in order to join the federation.
 The `bash` script that executes each of the components of the federation automatically generates a unique federation ID each time you run it.
@@ -554,6 +539,9 @@ In micro-LF, a design principle is that the code generator and compiler provide 
 This is consistent with its focus on embedded platforms.
 Hence, there is no specific support for deploying on multiple machines.
 </ShowOnly>
+<ShowOnly ts>
+FIXME: Need to explain how to deploy on multiple machines.
+</ShowOnly>
 <ShowOnly c py>
 In the above examples, all of the generated programs expect to run on localhost. This is the default. With these defaults, every federate has to run on the same machine as the RTI because localhost is not a host that is visible from other machines on the network. In order to run federates or the RTI on remote machines, you can specify a domain name or IP address for the RTI and/or federates.
 
@@ -634,6 +622,10 @@ Micro-LF relies on clock synchronization. The `maxwait` mechanism only really wo
 between the clocks of neighboring federates.
 The clock synchronization protocol is a peer-to-peer mechanism, where each federate synchronizes to
 the clock of a neighbor.
+</ShowOnly>
+
+<ShowOnly ts>
+FIXME: Need to explain clock synchronization in TypeScript.
 </ShowOnly>
 
 <ShowOnly c py>

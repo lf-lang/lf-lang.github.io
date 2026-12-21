@@ -64,47 +64,15 @@ You can compile the code on the [command line](../tools/command-line-tools.mdx) 
         > ulfc-dev src/HelloWorld.ulf
         ... output from the code generator and compiler ...
     ```
-
-    After this completes, two additional directories will have been created within
-    the project root, `bin` and `src-gen`. The `bin` directory has an
-    executable file called `HelloWorld`. Executing that file will result, not
-    surprisingly, in printing "Hello World". The generated source files will be
-    in a subdirectory called `HelloWorld` within `src-gen`.
-
-    To invoke the code generator only, without compiling, use:
-
-
-    ```
-        > ulfc-dev src/HelloWorld.ulf
-        ... output from the code generator ...
-    ```
   </ShowIf>
 </ShowIfs>
 
-<ShowIfs>
-  <ShowIf c cpp rs py>
-    After this completes, two additional directories will have been created within
-    the project root, `bin` and `src-gen`. The `bin` directory has an
-    executable file called `HelloWorld`. Executing that file will result, not
-    surprisingly, in printing "Hello World". The generated source files will be
-    in a subdirectory called `HelloWorld` within `src-gen`.
-  </ShowIf>
-  <ShowIf ts>
-    After this completes, an additional `src-gen` directory will have been created within the project root. The generated code will be in subdirectory called `HelloWorld` within `src-gen`. The output from the code generator will include instructions for executing the generated code:
+After this completes, two additional directories will have been created within
+the project root, `bin` and `src-gen`. The `bin` directory has an
+executable file called `HelloWorld`. Executing that file will result, not
+surprisingly, in printing "Hello World". The generated source files will be
+in a subdirectory called `HelloWorld` within `src-gen`.
 
-    ```
-    #####################################
-    To run the generated program, use:
-
-        node ...path-to-project.../src-gen/HelloWorld/dist/HelloWorld.js
-
-    #####################################
-    ```
-
-  </ShowIf>
-  <ShowIf uc>
-  </ShowIf>
-</ShowIfs>
 ## Reactor Block
 
 A `reactor` is a software component that reacts to input events, timer events, and internal events. It has private state variables that are not visible to any other reactor. Its reactions can consist of altering its own state, sending messages to other reactors, or affecting the environment through some kind of actuation or side effect (e.g., printing a message, as in the above `HelloWorld` example).
