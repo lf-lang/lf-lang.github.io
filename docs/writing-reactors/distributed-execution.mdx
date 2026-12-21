@@ -450,7 +450,7 @@ A network message is "late" if its physical time of arrival makes it impossible 
 A reaction invocation is "**tardy**" if its triggering event(s) have intended tags earlier than the current tag of the runtime system, the tag at which the reaction or tardy handler is invoked.
 A reaction invocation is "late" if the physical time of the reaction invocation is greater than the current logical time of the runtime system by an amount greater than the deadline of the reaction.
 
-A network message may be tardy and late, tardy only, late only, or neither.
+A network message may be tardy and late, tardy only, late only, or neither. If a tardy message triggers a reaction that has both a tardy handler and a deadline handler, then the tardy handler will be invoked first, and then, if the deadline has been violated after the tardy handler completes, the deadline handler will be invoked.
 
 ### Zero-Delay Cycles
 
