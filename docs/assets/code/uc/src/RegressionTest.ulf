@@ -1,0 +1,14 @@
+import Count from "Count.ulf"
+import Scale from "Scale.ulf"
+import TestCount from "TestCount.ulf"
+
+@platform("Native")
+@timeout(1 sec)
+@fast(true)
+main reactor RegressionTest {
+  c = new Count()
+  s = new Scale(factor=4)
+  t = new TestCount(stride=4, num_inputs=11)
+  c.y -> s.x
+  s.y -> t.x
+}

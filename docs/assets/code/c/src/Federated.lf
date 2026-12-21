@@ -11,17 +11,15 @@ reactor Count {
 }
 
 reactor Print {
-  input in: int
+  input inp: int
 
-  reaction(in) {=
-    lf_print("Received: %d at (%lld, %d)", in->value,
-        lf_time_logical_elapsed(), lf_tag().microstep
-    );
+  reaction(inp) {=
+    lf_print("Received: %d at %lld", inp->value, lf_time_logical_elapsed());
   =}
 }
 
 federated reactor {
   c = new Count()
   p = new Print()
-  c.out -> p.in
+  c.out -> p.inp
 }

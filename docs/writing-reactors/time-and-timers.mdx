@@ -53,7 +53,7 @@ The allowable units are:
 The following example illustrates using time values for parameters and state variables:
 
 import C_SlowingClock from '../assets/code/c/src/SlowingClock.lf';
-import UC_SlowingClock from '../assets/code/uc/src/SlowingClock.lf';
+import UC_SlowingClock from '../assets/code/uc/src/SlowingClock.ulf';
 import Cpp_SlowingClock from '../assets/code/cpp/src/SlowingClock.lf';
 import Py_SlowingClock from '../assets/code/py/src/SlowingClock.lf';
 import Rs_SlowingClock from '../assets/code/rs/src/SlowingClock.lf';
@@ -84,7 +84,7 @@ The `<period>`, which is optional, specifies the time interval between timer eve
 The period and offset are given by a number and a units, for example, `10 ms`. See the [expressions documentation](../reference/expressions.mdx#basic-expressions) for allowable units. Consider the following example:
 
 import C_Timer from '../assets/code/c/src/Timer.lf';
-import UC_Timer from '../assets/code/uc/src/Timer.lf';
+import UC_Timer from '../assets/code/uc/src/Timer.ulf';
 import Cpp_Timer from '../assets/code/cpp/src/Timer.lf';
 import Py_Timer from '../assets/code/py/src/Timer.lf';
 import Rs_Timer from '../assets/code/rs/src/Timer.lf';
@@ -118,7 +118,7 @@ The output lines appear at one second intervals unless the `fast` option has bee
 The times above are a bit hard to read, so, for convenience, each target provides a built-in function to retrieve the _elapsed_ time. For example:
 
 import C_TimeElapsed from '../assets/code/c/src/TimeElapsed.lf';
-import UC_TimeElapsed from '../assets/code/uc/src/TimeElapsed.lf';
+import UC_TimeElapsed from '../assets/code/uc/src/TimeElapsed.ulf';
 import Cpp_TimeElapsed from '../assets/code/cpp/src/TimeElapsed.lf';
 import Py_TimeElapsed from '../assets/code/py/src/TimeElapsed.lf';
 import Rs_TimeElapsed from '../assets/code/rs/src/TimeElapsed.lf';
@@ -183,7 +183,7 @@ The start time is a multiple of one second.
 The following program compares logical and physical times:
 
 import C_TimeLag from '../assets/code/c/src/TimeLag.lf';
-import UC_TimeLag from '../assets/code/uc/src/TimeLag.lf';
+import UC_TimeLag from '../assets/code/uc/src/TimeLag.ulf';
 import Cpp_TimeLag from '../assets/code/cpp/src/TimeLag.lf';
 import Py_TimeLag from '../assets/code/py/src/TimeLag.lf';
 import Rs_TimeLag from '../assets/code/rs/src/TimeLag.lf';
@@ -257,7 +257,7 @@ The **startup** trigger is equivalent to a timer with no _offset_ or _period_.
 To cause a reaction to be invoked at the end of execution, a special **shutdown** trigger is provided. Consider the following reactor, commonly used to build regression tests:
 
 import C_TestCount from '../assets/code/c/src/TestCount.lf';
-import UC_TestCount from '../assets/code/uc/src/TestCount.lf';
+import UC_TestCount from '../assets/code/uc/src/TestCount.ulf';
 import Cpp_TestCount from '../assets/code/cpp/src/TestCount.lf';
 import Py_TestCount from '../assets/code/py/src/TestCount.lf';
 import Rs_TestCount from '../assets/code/rs/src/TestCount.lf';

@@ -1,25 +1,25 @@
-target TypeScript {
-  timeout: 1 msec  // FIXME: This should work with timeout: 0 msec.
-}
+target TypeScript
 
-reactor Source {
-  output out: string
+reactor Count {
+  output out: number
+  state c: number = 0
+  timer t(0, 1 sec)
 
-  reaction(startup) -> out {=
-    out = "Hello World!";
+  reaction(t) -> out {=
+    out = c++;
   =}
 }
 
-reactor Destination {
-  input inp: string
+reactor Print {
+  input inp: number
 
   reaction(inp) {=
-    console.log("Received: " + inp);
+    console.log(`Received: ${inp} at ${util.getElapsedLogicalTime()}`);
   =}
 }
 
-federated reactor Federated {
-  s = new Source()
-  d = new Destination()
-  s.out -> d.inp
+federated reactor {
+  c = new Count()
+  p = new Print()
+  c.out -> p.inp
 }

@@ -1,0 +1,15 @@
+import Count from "../Count.ulf";
+import Double from "../Double.ulf";
+import Destination from "../Destination.ulf";
+import TestCount from "../TestCount.ulf";
+
+main reactor {
+    c = new Count();
+    d = new Double();
+    r = new Destination();
+    t = new TestCount(start = 0, stride = 2, num_inputs = 11);
+    c.y -> d.x;
+    c.y -> r.x;
+    d.y -> r.y;
+    d.y -> t.x;
+}

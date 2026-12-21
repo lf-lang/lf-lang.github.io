@@ -1,0 +1,11 @@
+import Schedule from "../Schedule.ulf"
+import Count from "../Count.ulf"
+
+@platform("Native")
+@timeout(1 sec)
+@fast(true)
+main reactor {
+    c = new Count()
+    d = new Schedule()
+    c.y -> d.x;
+}

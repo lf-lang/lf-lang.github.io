@@ -1,0 +1,26 @@
+reactor Count {
+  output out: int
+  state c: int = 0
+  timer t(0, 1 sec)
+
+  reaction(t) -> out {=
+    lf_set(out, self->c++);
+  =}
+}
+
+reactor Print {
+  input inp: int
+
+  reaction(inp) {=
+    instant_t current_time = env->get_elapsed_logical_time(env);
+    printf("Received: %d at %lld\n", inp->value, current_time);
+  =}
+}
+
+@platform("native")
+@timeout(5sec)
+federated reactor {
+  c = new Count()
+  p = new Print()
+  c.out -> p.inp
+}

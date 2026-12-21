@@ -1,0 +1,7 @@
+import Sparse from "../Sparse.ulf"
+main reactor {
+    s = new Sparse()
+    reaction(startup) -> s.in {=
+        lf_set(s.in[12], 42);
+    =}
+}

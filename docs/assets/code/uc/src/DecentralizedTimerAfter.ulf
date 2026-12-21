@@ -1,0 +1,22 @@
+import Count, Print from "Federated.ulf"
+
+reactor PrintTimer extends Print {
+    timer t(10 ms, 1 sec)
+
+    reaction(t) inp {=
+        if (!lf_is_present(inp)) {
+            printf("ERROR: Timer ticked without input message.\n");
+        }
+        instant_t elapsed = env->get_elapsed_logical_time(env);
+        printf("Timer ticked at %lld\n", elapsed);
+    =}
+}
+
+@platform("native")
+@timeout(5sec)
+federated reactor {
+    c = new Count()
+    @maxwait(0)
+    p = new PrintTimer()
+    c.out -> p.inp after 10 ms
+}

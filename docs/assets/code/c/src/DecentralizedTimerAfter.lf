@@ -8,7 +8,10 @@ import Count, Print from "Federated.lf"
 reactor PrintTimer extends Print {
   timer t(10 ms, 1 sec)
 
-  reaction(t) {=
+  reaction(t) inp {=
+    if (!inp->is_present) {
+      lf_print_error("Timer ticked without input message.");
+    }
     lf_print("Timer ticked at (%lld, %d).",
         lf_time_logical_elapsed(), lf_tag().microstep
     );
@@ -19,5 +22,5 @@ federated reactor {
   c = new Count()
   @maxwait(0)
   p = new PrintTimer()
-  c.out -> p.in after 10 ms
+  c.out -> p.inp after 10 ms
 }

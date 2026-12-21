@@ -13,7 +13,7 @@ import {
 
 :::note
 
-Distributed execution of Lingua Franca programs has been tested on macOS, Linux, and a number of embedded platforms; there are no plans currently to support Windows systems. Distributed execution is supported for targets `C`, `uC`, `CCpp`, and `Python`. Basic capabilities exist for the `TypeScript` target as well, but only **centralized** coordination is currently supported; decentralized coordination is not yet implemented for TypeScript.
+Distributed execution of Lingua Franca programs has been tested on macOS, Linux, and a number of embedded platforms; there are no plans currently to support Windows systems. Distributed execution is supported for targets `C`, `CCpp`, and `Python` and for Micro-LF (`.ulf` file extension). For Micro-LF, only **decentralized** coordination is currently supported. Basic capabilities exist for the `TypeScript` target as well, but only **centralized** coordination is currently supported; decentralized coordination is not yet implemented for TypeScript.
 
 :::
 
@@ -27,11 +27,11 @@ See [containerized execution](../reference/docker-support.mdx).
 </ShowOnly>
 
 <ShowOnly uc>
-The `uC` target, unlike the others, does not have an RTI.
+For Micro-LF, unlike the others, there is no RTI.
 It uses peer-to-peer gossip protocols for coordination.
 There is no centralized coordination.
 
-Also, unlike the other targets, `uC` is designed to work on a variety of
+Also, unlike the other targets, Micro-LF is designed to work on a variety of
 embedded platforms using a variety of communication protocols.
 The `Native` platform is a Linux or macOS system that is used for development and testing
 and, like the other targets, uses TCP/IP for communication.
@@ -52,7 +52,7 @@ import FederatedSVG from "./../assets/images/diagrams/Federated.svg"
 <FederatedSVG title="Federated example" width="300" role="img" />
 
 import C_Federated from '../assets/code/c/src/Federated.lf';
-import UC_Federated from '../assets/code/uc/src/Federated.lf';
+import UC_Federated from '../assets/code/uc/src/Federated.ulf';
 import Py_Federated from '../assets/code/py/src/Federated.lf';
 import TS_Federated from '../assets/code/ts/src/Federated.lf';
 
@@ -61,74 +61,69 @@ import TS_Federated from '../assets/code/ts/src/Federated.lf';
 The `federated` keyword tells the code generator that the program is to be split into several distinct programs, one for each top-level reactor.
 
 <ShowOnly c py ts>
-When you run the code generator `lfc` on `src/Federated.lf` containing the above code, the following three programs will appear:
+When you run the code generator `lfc` on `src/Federated.lf` containing the above code, the following three executable programs will appear:
 
+```
+fed-gen/Federated/bin/federate__c
+fed-gen/Federated/bin/federate__d
+fed-gen/Federated/bin/RTI
+```
 
-<ShowIfs>
-  <ShowIf c py>
-
-  ```
-  fed-gen/Federated/bin/federated__s
-  fed-gen/Federated/bin/federated__d
-  fed-gen/Federated/bin/RTI
-  ```
-
-  </ShowIf>
-  <ShowIf ts>
-
-  ```
-  src-gen/dist/Federated/Federated_s.js
-  src-gen/dist/Federated/Federated_d.js
-  ```
-
-  </ShowIf>
-</ShowIfs>
-
-In addition, a shell script `bin/Federated` is generated, which is a `bash` script that launches the RTI and the two other programs on the local host.
+In addition, a shell script `bin/Federated` is generated, which is a `bash` script that launches the RTI and the two other programs on the local host. If you run this script, you should see something like the following:
 
 </ShowOnly>
 <ShowOnly uc>
-When you run the code generator and compiler using `ulfc` on `src/Federated.lf` containing the above code, the following programs will appear:
+When you run the code generator and compiler using `ulfc-dev` on `src/Federated.lf` containing the above code, the following source directories will appear:
 
 ```
-src-gen/Federated/s/build/Federated_s
-src-gen/Federated/d/build/Federated_d
+src-gen/Federated/c/
+src-gen/Federated/d/
 ```
 
-These are executable binaries.
-In addition, a shell script `bin/Federated` is generated, which is a `bash` script that launches the two programs on the local host.
+In addition, two executable binaries appear:
+
+```
+bin/Federated_c
+bin/Federated_d
+```
+
+If you run these, for example as follows:
+
+```
+> bin/Federated_c &
+> bin/Federated_d
+```
+
+(The first is put in the background to enable running the second in the same terminal.)
+Then you should see something like the following:
+
 </ShowOnly>
 
-The root name, `Federated`, is the name of the .lf file from which these are generated (and the name of the main reactor, which is required to match if it is specified). The suffixes "\_s" and "\_d" come from the names of the top-level instances. There will always be one federate for each top-level reactor instance.
+```
+Received: 0 at 0
+Received: 1 at 1000000000
+Received: 2 at 2000000000
+Received: 3 at 3000000000
+Received: 4 at 4000000000
+Received: 5 at 5000000000
+```
 
-To run the program, you can simply run `bin/Federated`.
+(There will be additional information printed, and the format may differ for each target.)
+
+The root name, `Federated`, is the name of the file from which these are generated (and the name of the main reactor, which is required to match if it is specified). The suffixes "\_s" and "\_d" come from the names of the top-level instances. There will always be one federate for each top-level reactor instance.
 
 <ShowOnly c py ts>
+To run the program, you can simply run `bin/Federated`.
 Alternatively, you can manually execute the RTI followed by the two federate programs by starting them on the command line. It is best to use three separate terminal windows (so that outputs from the three programs do not get jumbled together); execute the following commands in each window:
 
-<ShowIfs>
-  <ShowIf c py>
-
-  ```sh
-  fed-gen/Federated/bin/RTI -n 2
-  fed-gen/Federated/bin/federated__s
-  fed-gen/Federated/bin/federated__d
-  ```
-
-  </ShowIf>
-
-  <ShowIf ts>
-
-  ```sh
-  RTI -n 2
-  node src-gen/Federated/dist/Federated_s.js
-  node src-gen/Federated/dist/Federated_d.js
-  ```
-
-  </ShowIf>
-</ShowIfs>
+```sh
+fed-gen/Federated/bin/RTI -n 2
+fed-gen/Federated/bin/federated__c
+fed-gen/Federated/bin/federated__p
+```
 
 The `-n` argument to the `RTI` specifies that there it should expect two federates to join the federation.
+</ShowOnly>
 
 <ShowOnly c py>
 :::note[Use tmux to split the terminal window]
@@ -137,73 +132,16 @@ which will split the terminal window into three panes, one for each federate and
 :::
 </ShowOnly>
 
-Upon running the program, you will see information printed about the starting and ending of the federation followed by these lines:
-
-<ShowIfs>
-  <ShowIf c>
-
-  ```
-  Fed 1 (p_main): Received: 0 at (0, 0)
-  Fed 1 (p_main): Received: 1 at (1000000000, 0)
-  Fed 1 (p_main): Received: 2 at (2000000000, 0)
-  ...
-  ```
-
-  The prefix `Fed 1` is automatically added by the built-in `lf_print` function to help disambiguate the outputs from multiple concurrent federates.
-
-  </ShowIf>
-
-  <ShowIf py ts>
-
-  ```
-  Received: 0 at (0, 0)
-  Received: 1 at (1000000000, 0)
-  Received: 2 at (2000000000, 0)
-  ...
-  ```
-
-  </ShowIf>
-</ShowIfs>
-</ShowOnly>
-
-<ShowOnly uc>
-Upon running the program, you will see information printed about the starting and ending of the federation followed by these lines:
-
-```
-Received: 0 at 1780871178802461000
-...
-Received: 1 at 1780871179802461000
-...
-Received: 2 at 1780871180802461000
-...
-```
-</ShowOnly>
-
 ## Federation ID
 
 <ShowOnly c py ts>
 You may have several federations running on the same machine(s) or even several instances of the same federation. In this case, it is necessary to distinguish between the federations. To accomplish this, you can pass a `-i` or `--id` parameter to the RTI and its federates with an identifier that is unique to the particular federation. For example,
-<ShowIfs>
-  <ShowIf c py>
 
-  ```sh
-  fed-gen/Federated/bin/RTI -n 2 -i myFederation
-  fed-gen/Federated/bin/federated__s -i myFederation
-  fed-gen/Federated/bin/federated__d -i myFederation
-  ```
-
-  </ShowIf>
-
-  <ShowIf ts>
-
-  ```sh
-  RTI -n 2 -i myFederation
-  node src-gen/Federated/dist/Federated_s.js -i myFederation
-  node src-gen/Federated/dist/Federated_d.js -i myFederation
-  ```
-
-  </ShowIf>
-</ShowIfs>
+```sh
+fed-gen/Federated/bin/RTI -n 2 -i myFederation
+fed-gen/Federated/bin/federate__c -i myFederation
+fed-gen/Federated/bin/federate__p -i myFederation
+```
 
 Each federate must have the same ID as the RTI in order to join the federation.
 The `bash` script that executes each of the components of the federation automatically generates a unique federation ID each time you run it.
@@ -247,7 +185,7 @@ Coordinating the shutdown of a distributed program is discussed in [Termination]
 When one federate sends data to another, by default, the timestamp at the receiver will match the timestamp at the sender. You can also specify a logical delay on the communication using the `after` keyword. For example, if we had instead specified
 
 ```lf
-	s.out -> p.in after 200 ms;
+	c.out -> p.inp after 200 ms;
 ```
 
 then the timestamp at the receiving end will be incremented by 200 ms compared to the timestamp at the sender.
@@ -257,15 +195,15 @@ The preservation of timestamps across federates implies some constraints (unless
 ## Centralized Coordination
 
 <ShowOnly c py ts>
-In the **centralized** mode of coordination (the default), the RTI regulates the advancement of time in each of the federates in order to ensure that the logical time semantics of Lingua Franca is respected. If the `p` federate above has an event with timestamp _t_ that it wants to react to (it is the earliest event in its event queue), then it needs to get the OK from the RTI to advance its logical time to _t_. The RTI grants this time advance only when it can assure that `p` has received all messages that it will ever receive with timestamps less than _t_.
+In the **centralized** mode of coordination (the default), the RTI regulates the advancement of time in each of the federates in order to ensure that the logical time semantics of Lingua Franca is respected. If the `p` federate above has an event with timestamp _t_ that it wants to react to (it is the earliest event in its event queue), then it needs to get the OK from the RTI to advance its logical time to _t_. The RTI grants this time advance only when it can assure that `p` has received all messages that it will ever receive with timestamps less than or equal to _t_.
 
-First, note that, by default, logical time on each federate never advances ahead of physical time, as reported by its local physical clock. Consider the consequences for the above connection. Suppose the timestamp of the message sent by `s` is _t_. This message cannot be sent before the local clock at `s` reaches _t_ and also cannot be sent before the RTI grants to `s` a time advance to _t_. In the special case above, `s` has no federates upstream of it, the RTI will always grant it such a time advance. Consequently, the federate does not even wait for a response from the RTI.
+First, note that, by default, logical time on each federate never advances ahead of physical time, as reported by its local physical clock. Consider the consequences for the above connection. Suppose the timestamp of the message sent by `c` is _t_. This message cannot be sent before the local clock at `c` reaches _t_ and also cannot be sent before the RTI grants to `c` a time advance to _t_. In the special case above, `c` has no federates upstream of it, the RTI will always grant it such a time advance. Consequently, the federate does not even wait for a response from the RTI.
 
-Suppose that the communication latency is _L_. That is, it takes _L_ time units (in physical time) for a message to traverse the network. Then the `p` federate will not see the message from `s` before physical time _t_ + _L_, where this physical time is measured by the physical clock on `s`'s host. If that clock differs from the clock on `p`'s host by _E_, then `p` will see the message at physical time _t_ + _E_ + _L_, as measured by its own clock. Let the value of the **after** specification (200 ms above) be _a_. Then the timestamp of the received message is _t_ + _a_. The relationship between logical and physical times at the receiving end (the `p` federate), therefore, will depend on the relationship between _a_ and _E_ + _L_. If, for example, _E_ + _L_ > _a_, then federate `p` will lag behind physical time by at least _E_ + _L_ - _a_.
+Suppose that the communication latency is _L_. That is, it takes _L_ time units (in physical time) for a message to traverse the network. Then the `p` federate will not see the message from `c` before physical time _t_ + _L_, where this physical time is measured by the physical clock on `c`'s host. If that clock differs from the clock on `p`'s host by _E_, then `p` will see the message at physical time _t_ + _L_ + _E_, as measured by its own clock. If in addition there is non-neglible execution time overhead _X_, then `p` will see the message at physical time _t_ + _L_ + _E_ + _X_. Let the value of the **after** specification (200 ms above) be _a_. Then the timestamp of the received message is _t_ + _a_. The relationship between logical and physical times at the receiving end (the `p` federate), therefore, will depend on the relationship between _a_ and _L_ + _E_ + _X_. If, for example, _L_ + _E_ + _X_ > _a_, then federate `p` will lag behind physical time by at least _L_ + _E_ + _X_ - _a_.
 
-Assume the RTI has granted a time advance to _t_ to federate `s`. Hence, `s` is able to send a message with timestamp _t_. The RTI now cannot grant any time advance to `p` that is greater than or equal to _t_ + _a_ until the message has been delivered to `p`. In centralized coordination, all messages flow through the RTI, so the RTI will deliver a **Tag Advance Grant** (**TAG**) message to `p` only after it has delivered the message.
+Assume the RTI has granted a time advance to _t_ to federate `c`. Hence, `c` is able to send a message with timestamp _t_. The RTI now cannot grant any time advance to `p` that is greater than or equal to _t_ + _a_ until the message has been delivered to `p`. In centralized coordination, all messages flow through the RTI, so the RTI will deliver a **Tag Advance Grant** (**TAG**) message to `p` only after it has delivered the message.
 
-If _a_ > _E_ + _L_, then the existence of this communication does not cause `p`'s logical time to lag behind physical time. This means that if we were to modify `p` to have its own events, realized by an action or timer, the RTI will be able to immediately grant a **TAG** to `p` to advance the timestamps of those events. However, if _a_ < _E_ + _L_, then the RTI will delay granting a time advance to `p` by at least _E_ + _L_ - _a_. Hence, _E_ + _L_ - _a_ represents an additional latency in the processing of local events. This latency could present a problem for meeting deadlines. For this reason, if there are local events and deadlines at a federate that receives network messages, it is desirable to have `after` delays on the connection to that federate larger than any expected _E_ + _L_. This way, there is no additional latency to processing local events at this federate and no additional risk of missing deadlines.
+If _a_ > _L_ + _E_ + _X_, then the existence of this communication does not cause `p`'s logical time to lag behind physical time. This means that if we were to modify `p` to have its own events, realized by an action or timer, the RTI will be able to immediately grant a **TAG** to `p` to advance the timestamps of those events. However, if _a_ < _L_ + _E_ + _X_, then the RTI will delay granting a time advance to `p` by at least _D_ = _L_ + _E_ + _X_ - _a_. Hence, _D_ represents an additional latency in the processing of local events. This latency could present a problem for meeting deadlines. For this reason, if there are local events and deadlines at a federate that receives network messages, it is desirable to have `after` delays on the connection to that federate larger than any expected _L_ + _E_ + _X_. This way, there is no additional latency to processing local events at this federate and no additional risk of missing deadlines.
 
 If, in addition, the physical clocks on the hosts are allowed to drift with respect to one another, then _E_ can grow without bound, and hence the lag between logical time and physical time in processing events can grow without bound. This is mitigated either by hosts that themselves realize some clock synchronization algorithm, such as [NTP](https://en.wikipedia.org/wiki/Network_Time_Protocol) or [PTP](https://en.wikipedia.org/wiki/Precision_Time_Protocol), or by utilizing Lingua Franca's own built in [clock synchronization](#clock-synchronization). If the federates lack deadlines, however, then unsynchronized clocks present no semantic problem if you are using centralized coordination. However, because of logical time chases physical time, federates will slow to match the slowest clock of federates upstream of them.
 
@@ -289,7 +227,7 @@ The default coordination between mechanisms is **centralized**, equivalent to sp
   coordination: centralized
 ```
 
-An alternative is **decentralized** coordination, which extends a technique realized in [PTIDES](https://ptolemy.berkeley.edu/publications/papers/07/RTAS/) and [Google Spanner](https://dl.acm.org/doi/10.1145/2491245), a globally distributed database system:
+An alternative is **decentralized** coordination, which extends a technique realized in [PTIDES](https://ptolemy.berkeley.edu/publications/papers/07/RTAS/) and [Google Spanner](https://dl.acm.org/doi/10.1145/2491245), a globally distributed database system. Decentralized coordination is specified with the following target parameter:
 
 ```
   coordination: decentralized
@@ -310,7 +248,7 @@ In decentralized coordination, when one federate communicates with another, it d
 
 Specifically, an input is **known** up to and including logical time _g_ if a message with tag _g_ or greater has been received on that input port, or if the input port is not connected (in which case, it is known to be absent).
 With decentralized coordination, you can bound the amount of time that a federate will wait for
-an input to become known using the **maxwait** attribute<ShowOnly c py ts inline> (formerly called **safe-to-advance**, or **STA**)</ShowOnly>.
+an input to become known using the **maxwait** attribute<ShowOnly c py inline> (formerly called **safe-to-advance**, or **STA**)</ShowOnly>.
 The federate can advance to tag _g_=(_t_,_m_) when either of the following conditions is satisfied:
 
 1. The federate's physical clock matches or exceeds _t_, and all inputs are known up to and including tag _g_.
@@ -371,23 +309,23 @@ At the other extreme, a maxwait of zero is OK for any federate where:
 3. The federate has only one input port, and it has no local timers or actions.
 
 The use of `after` provides a design style similar to **logical execution time** (**LET**).
-If the value of the `after` delay on each connection exceeds the sum of the [clock synchronization](#clock-synchronization) error _E_, a bound _L_ on the network latency, and the time lag on the sender _D_ (the physical time at which it sends the message minus the timestamp of the message),
+If the value of the `after` delay on each connection exceeds the sum of a bound _L_ on the network latency, the [clock synchronization](#clock-synchronization) error _E_, and the execution time overhead _X_ at the sender and receiver (collectively called **LEX**),
 then messages will have arrived by physical time _t_ before the federate is ready to advance to tag _g_=(_t_,_m_).
-Hence, `@maxwait(0)` is adequate.
-(Note that the sender's time lag _D_ can be enforced by using a `deadline`.)
+In this case, `@maxwait(0)` is adequate.
+(Note that execution time overhead at the sender can be enforced by using a `deadline`.)
 
 If these bounds are exceeded, however, then there is risk that a message with tag _g_ will arrive after the federate has advanced to tag _g_ or beyond.
 Such a message is said to be **tardy**.
 It is considered a fault and is managed by fault handler, as we will explain below.
 
-A simple example using this LET-like principle is:
+A simple example using the LET principle is:
 
 import DecentralizedTimerAfterSVG from "./../assets/images/diagrams/DecentralizedTimerAfter.svg"
 
 <DecentralizedTimerAfterSVG title="LET example" width="400" role="img" />
 
 import C_DecentralizedTimerAfter from '../assets/code/c/src/DecentralizedTimerAfter.lf';
-import UC_DecentralizedTimerAfter from '../assets/code/uc/src/DecentralizedTimerAfter.lf';
+import UC_DecentralizedTimerAfter from '../assets/code/uc/src/DecentralizedTimerAfter.ulf';
 import Py_DecentralizedTimerAfter from '../assets/code/py/src/DecentralizedTimerAfter.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedTimerAfter} uc={UC_DecentralizedTimerAfter} py={Py_DecentralizedTimerAfter} ts={"DecentralizedTimerAfter.lf missing for TypeScript"} lf />
@@ -397,23 +335,25 @@ The messages from federate `c` are sent at logical times 0, 1s, 2s, etc., but ar
 The timer in the destination `PrintTimer` reactor has an offset of 10ms, matching the `after` delay, so it will be wanting to advance its logical time to those same values.
 As long as the messages from federate `c` arrive before the destination reactor commits to those values, they will be processed simultaneously with the timer events.
 
-Because of the `after` delay, the runtime system has approximately 10 ms in physical time to accomplish the delivery of the message.  If you reduce the `after` delay and the timer offset to, say, 10us, then you will see the warnings.
-The timer event is very likely to be processed before the message has arrived.
-When the message finally arrives, it will be **tardy**, resulting in a **safe-to-process (STP) violation**. 
+Because of the `after` delay, the runtime system has approximately 10 ms in physical time to accomplish the delivery of the message.  If you reduce the `after` delay and the timer offset to, say, 10us, then
+the timer event is very likely to be processed before the message has arrived.
+In this case, the error message "Timer ticked without input message" will be printed.
+When the message finally arrives, it will be **tardy**, resulting in a **safe-to-process (STP) violation**.
 With the above program, this will cause a warning to be printed; the message will be processed at the earliest possible logical time, typically one microstep after the latest timer tick.
 We will show below how to catch this violation and handle it.
 
 The timer in `PrintTimer` enables the reactor to detect the missing message before it has arrived.
 The tardy handler will be invoked only after the message arrives, if it ever arrives, but the reaction to the timer
 will be invoked on time because of the `maxwait` of zero.
-If the reaction is modified to observe the input defined in the `Print` base class,
-it can check whether the message arrived on time, and if not, handle the fault immediately, rather than
+The reaction to the timer observes the input defined in the `Print` base class and
+checks whether the message arrived on time.
+If not, it can handle the fault immediately (in this case by printing an error message), rather than
 waiting for the tardy message to arrive.
 
 An alternative to the `after` delays is to add a bounded **maxwait** to downstream federates, as in the following example:
 
 import C_DecentralizedTimerSTA from '../assets/code/c/src/DecentralizedTimerSTA.lf';
-import UC_DecentralizedTimerSTA from '../assets/code/uc/src/DecentralizedTimerSTA.lf';
+import UC_DecentralizedTimerSTA from '../assets/code/uc/src/DecentralizedTimerSTA.ulf';
 import Py_DecentralizedTimerSTA from '../assets/code/py/src/DecentralizedTimerSTA.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedTimerSTA} uc={UC_DecentralizedTimerSTA} py={Py_DecentralizedTimerSTA} ts={"DecentralizedTimerSTA.lf missing for TypeScript"} lf />
@@ -449,7 +389,7 @@ The consistency-availability tradeoff is fundamental to distributed systems, as 
 Any assumptions about bounded communication latency can be violated in practice. Analogous to a deadline violation, Lingua Franca provides a mechanism for handling such a violation by providing a violation handler. The pattern is:
 
 ```lf
-reaction(in) {=
+reaction(inp) {=
     // User code
 =} tardy {=
     // STP violation handling code
@@ -458,28 +398,44 @@ reaction(in) {=
 
 If the tag of the input is _g_ and the federate has already completed processing events with tags _g_ or greater, then the tardy handler will be invoked instead of the normal reaction.
 <ShowOnly inline c py>
-Within the body of the violation handler, the code can access the intended tag of `in` using
-<ShowOnly inline c>`in->intended_tag`</ShowOnly><ShowOnly inline py>`inp.intended_tag`</ShowOnly>,
+Within the body of the violation handler, the code can access the intended tag of `inp` using
+<ShowOnly inline c>`inp->intended_tag`</ShowOnly><ShowOnly inline py>`inp.intended_tag`</ShowOnly>,
 which has two fields, a timestamp `time` and a microstep `microstep`. The code can then ascertain the severity of the error and act accordingly.
 </ShowOnly>
 For example:
 
 import C_DecentralizedTimerHandler from '../assets/code/c/src/DecentralizedTimerHandler.lf';
-import UC_DecentralizedTimerHandler from '../assets/code/uc/src/DecentralizedTimerHandler.lf';
+import UC_DecentralizedTimerHandler from '../assets/code/uc/src/DecentralizedTimerHandler.ulf';
 import Py_DecentralizedTimerHandler from '../assets/code/py/src/DecentralizedTimerHandler.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedTimerHandler} uc={UC_DecentralizedTimerHandler} py={Py_DecentralizedTimerHandler} ts={"DecentralizedTimerHandler.lf missing for TypeScript"} lf />
 
 If you change the `maxwait` to, say, 10 us, you will likely see the handler getting invoked.
 
-If no `tardy` handler is provided, the message will be processed at the earliest possible logical time, typically one microstep after the latest tag processed, and an error message will be issued.
-To suppress the error message and process the message as if it were on time, you can provide a blank `tardy` handler, like this:
+The tag at which the tardy handler is invoked will be the earliest possible tag, typically one microstep after the latest tag processed. Note that this choice of semantics ensures that messages that arrive on any given network channel will always be processed in tag order, even if they are tardy.
+An alternative semantics might have been to assign a tag based on the physical time of arrival, but this can violate the tag order guarantee. For example, a tardy message may be followed by one that is not tardy because, at the physical time at which the second message arrives, the runtime system has not yet advanced to its intended tag.
+But its intended tag could be earlier than the physical time at which the first message arrived.
+
+If no `tardy` handler is provided, an error message will be issued, and the message will be processed using the regular reaction body.
+Like a tardy handler, the regular reaction body will be invoked at the earliest possible tag, typically one microstep after the latest tag processed.
+To suppress the error message and process the message as if it were on time, using the regular reaction body, you can provide a blank `tardy` handler, like this:
 
 ```lf
-reaction(in) {=
+reaction(inp) {=
     // User code
 =} tardy
 ```
+
+### Tardy Terminology
+
+We use the term "**tardy**" rather than its synonym "**late**" to distinguish two different types of faults.
+A network message is "tardy" if it is received after the destination federate has already advanced its tag to a value greater or equal to the tag of the message.
+A network message is "late" if its physical time of arrival makes it impossible to meet the deadline of a reaction triggered by the message.
+
+A reaction invocation is "**tardy**" if its triggering event(s) have intended tags earlier than the current tag of the runtime system, the tag at which the reaction or tardy handler is invoked.
+A reaction invocation is "late" if the physical time of the reaction invocation is greater than the current logical time of the runtime system by an amount greater than the deadline of the reaction.
+
+A network message may be tardy and late, tardy only, late only, or neither. If a tardy message triggers a reaction that has both a tardy handler and a deadline handler, then the tardy handler will be invoked first, and then, if the deadline has been violated after the tardy handler completes, the deadline handler will be invoked.
 
 ### Zero-Delay Cycles
 
@@ -500,10 +456,10 @@ import DecentralizedZeroDelayLoopSVG from "./../assets/images/diagrams/Decentral
 Here, the `CountPrint` reactor, on each timer tick, requests a service from the `Double` reactor.
 It then handles the response from `Double` in its second reaction.
 It would not work here to set a non-zero `maxwait` for `CountPrint` because this would delay reacting to the timer tick, which would delay the output.
-But then the `CountPrint` federate would immediately assume its input is absent.
+With just the `maxwait` of 0, the `CountPrint` federate would immediately assume its input is absent.
 When the response later arrives from `Double`, it will be tardy.
 
-This problem is addressed as shown in the following source code for the diagram above:
+This problem is addressed using **absent_after**,as shown in the following source code for the diagram above:
 
 import C_DecentralizedZeroDelayLoop from '../assets/code/c/src/DecentralizedZeroDelayLoop.lf';
 import Py_DecentralizedZeroDelayLoop from '../assets/code/py/src/DecentralizedZeroDelayLoop.lf';
@@ -516,7 +472,7 @@ When the `Double` reaction executes, it will send a response to `CountPrint` tha
 The connection from `Double` to `CountPrint` has an attribute **absent_after** with value `forever`, as shown above.
 This means that it will never assume that the input is absent. It will block, possibly forever, until an input with timestamp _t_ or greater arrives. Thus, this program is assured of behaving identically to its execution under centralized coordination, but with lower overhead (messages are sent directly rather than through the RTI).
 
-Note that the program will freeze if, for example, the `Double` federate fails. To guard against this, you could specify a smaller `absent_after` for reaction 2 in `CountPrint`. This could be used to detect the failure of the `Double` federate, for example by setting a state variable and then checking it in a third reaction triggered by the same timer. That reaction will not execute until either reaction 2 executes (an input has arrived) or the input was assumed to be absent (the `Double` federate likely has failed).
+Note that the program will freeze if, for example, the `Double` federate fails. To guard against this, you could specify a smaller `absent_after` on the connection to `CountPrint`. This could be used to detect the failure of the `Double` federate, for example by setting a state variable and then checking it in a third reaction triggered by the same timer. That reaction will not execute until either reaction 2 executes (an input has arrived) or the input was assumed to be absent (the `Double` federate likely has failed).
 A realization of this strategy is shown below:
 
 import DecentralizedZeroDelayLoopWithCheckerSVG from "./../assets/images/diagrams/DecentralizedZeroDelayLoopWithChecker.svg"
@@ -524,7 +480,7 @@ import DecentralizedZeroDelayLoopWithCheckerSVG from "./../assets/images/diagram
 <DecentralizedZeroDelayLoopWithCheckerSVG title="Lingua Franca diagram: DecentralizedZeroDelayLoopWithChecker" role="img" width="500" />
 
 import C_DecentralizedZeroDelayLoopWithChecker from '../assets/code/c/src/DecentralizedZeroDelayLoopWithChecker.lf';
-import UC_DecentralizedZeroDelayLoopWithChecker from '../assets/code/uc/src/DecentralizedZeroDelayLoopWithChecker.lf';
+import UC_DecentralizedZeroDelayLoopWithChecker from '../assets/code/uc/src/DecentralizedZeroDelayLoopWithChecker.ulf';
 import Py_DecentralizedZeroDelayLoopWithChecker from '../assets/code/py/src/DecentralizedZeroDelayLoopWithChecker.lf';
 
 <NoSelectorTargetCodeBlock c={C_DecentralizedZeroDelayLoopWithChecker} uc={UC_DecentralizedZeroDelayLoopWithChecker} py={Py_DecentralizedZeroDelayLoopWithChecker} ts={"DecentralizedZeroDelayLoopWithChecker.lf missing for TypeScript"} lf />
@@ -563,7 +519,7 @@ See the blog post [Decentralized Consistency](/blog/decentralized-consistency) f
 Coordinating the execution of the federates so that timestamps are preserved is tricky. If your application does not require the deterministic execution that results from preserving the timestamps, then you can alternatively specify a **physical connection** as follows:
 
 ```lf
-source.out ~> print.in;
+source.out ~> print.inp;
 ```
 
 The tilde specifies that the timestamp of the sender should be discarded. A new timestamp will be assigned at the receiving end based on the local physical clock, much like a **physical action**. To distinguish it from a physical connection, the normal connection is called a **logical connection**.
@@ -571,7 +527,7 @@ The tilde specifies that the timestamp of the sender should be discarded. A new 
 There are a number of subtleties with physical connections. One is that if you specify an `after` clause, for example like this:
 
 ```lf
-count.out ~> print.in after 10 ms;
+count.out ~> print.inp after 10 ms;
 ```
 
 then what does this mean? At the receiving end, the timestamp assigned to the incoming event will be the current physical time plus 10 ms.
@@ -582,6 +538,9 @@ then what does this mean? At the receiving end, the timestamp assigned to the in
 In micro-LF, a design principle is that the code generator and compiler provide minimal build-system and deployment support, delegating these tasks to platform-specific build and deployment systems.
 This is consistent with its focus on embedded platforms.
 Hence, there is no specific support for deploying on multiple machines.
+</ShowOnly>
+<ShowOnly ts>
+FIXME: Need to explain how to deploy on multiple machines.
 </ShowOnly>
 <ShowOnly c py>
 In the above examples, all of the generated programs expect to run on localhost. This is the default. With these defaults, every federate has to run on the same machine as the RTI because localhost is not a host that is visible from other machines on the network. In order to run federates or the RTI on remote machines, you can specify a domain name or IP address for the RTI and/or federates.
@@ -663,6 +622,10 @@ Micro-LF relies on clock synchronization. The `maxwait` mechanism only really wo
 between the clocks of neighboring federates.
 The clock synchronization protocol is a peer-to-peer mechanism, where each federate synchronizes to
 the clock of a neighbor.
+</ShowOnly>
+
+<ShowOnly ts>
+FIXME: Need to explain clock synchronization in TypeScript.
 </ShowOnly>
 
 <ShowOnly c py>

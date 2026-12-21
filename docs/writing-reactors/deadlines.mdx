@@ -26,7 +26,7 @@ There remains the question of when the fault handler should be invoked. By defau
 A deadline is specified as follows:
 
 import C_Deadline from '../assets/code/c/src/Deadline.lf';
-import UC_Deadline from '../assets/code/uc/src/Deadline.lf';
+import UC_Deadline from '../assets/code/uc/src/Deadline.ulf';
 import Cpp_Deadline from '../assets/code/cpp/src/Deadline.lf';
 import Py_Deadline from '../assets/code/py/src/Deadline.lf';
 // import Rs_Deadline from '../assets/code/rs/src/Deadline.lf';
@@ -37,7 +37,7 @@ import TS_Deadline from '../assets/code/ts/src/Deadline.lf';
 This reactor specifies a deadline of 10 milliseconds (this can be a parameter of the reactor). If the reaction to `x` is triggered later in physical time than 10 msec past the timestamp of `x`, then the second body of code is executed instead of the first. That second body of code has access to anything the first body of code has access to, including the input `x` and the output `d`. The output can be used to notify the rest of the system that a deadline violation occurred. This reactor can be tested as follows:
 
 import C_DeadlineTest from '../assets/code/c/src/DeadlineTest.lf';
-import UC_DeadlineTest from '../assets/code/uc/src/DeadlineTest.lf';
+import UC_DeadlineTest from '../assets/code/uc/src/DeadlineTest.ulf';
 import Cpp_DeadlineTest from '../assets/code/cpp/src/DeadlineTest.lf';
 import Py_DeadlineTest from '../assets/code/py/src/DeadlineTest.lf';
 // import Rs_DeadlineTest from '../assets/code/rs/src/DeadlineTest.lf';

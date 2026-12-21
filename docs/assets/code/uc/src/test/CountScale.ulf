@@ -1,0 +1,14 @@
+import Count from "../Count.ulf";
+import Scale from "../Scale.ulf";
+import TestCount from "../TestCount.ulf";
+
+@platform("Native")
+@timeout(1 sec)
+@fast(true)
+main reactor {
+    c = new Count();
+    d = new Scale();
+    t = new TestCount(start = 0, stride = 2, num_inputs = 11);
+    c.y -> d.x;
+    d.y -> t.x;
+}

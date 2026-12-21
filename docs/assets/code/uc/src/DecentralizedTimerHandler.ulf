@@ -1,0 +1,28 @@
+import Count from "Federated.ulf"
+
+reactor PrintTimer {
+    timer t(0, 1 sec)
+    input inp: int
+
+    reaction(inp) {=
+        instant_t elapsed = env->get_elapsed_logical_time(env);
+        printf("Received: %d at %lld\n", inp->value, elapsed);
+    =} tardy {=
+        instant_t elapsed = env->get_elapsed_logical_time(env);
+        printf("Warning: Violation handler invoked at %lld\n", elapsed);
+    =}
+
+    reaction(t) {=
+        instant_t elapsed = env->get_elapsed_logical_time(env);
+        printf("Timer ticked at %lld\n", elapsed);
+    =}
+}
+
+@platform("native")
+@timeout(5sec)
+federated reactor {
+    c = new Count()
+    @maxwait(10 s)
+    p = new PrintTimer()
+    c.out -> p.inp
+}

@@ -1,0 +1,10 @@
+import Count, Print from "Federated.ulf"
+
+@timeout(5sec)
+@platform("native")
+federated reactor {
+    c = new Count();
+    @maxwait(10 ms)
+    p = new Print();
+    c.out -> p.in;
+}
