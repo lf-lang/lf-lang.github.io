@@ -47,7 +47,6 @@ A target specification may have optional parameters, the names and values of whi
 - [**cmake-include**](#cmake-include): List of paths to cmake files to guide compilation.
 - [**compiler**](#compiler): A string giving the name of the target language compiler to use.
 - [**docker**](#docker): A boolean to generate a Dockerfile.
-- [**external-runtime-path**](#external-runtime-path): Specify a pre-compiled external runtime library located to link to instead of the default.
 - [**export-dependency-graph**](#export-dependency-graph): To export the reaction dependency graph as a dot graph (for debugging).
 - [**fast**](#fast): A boolean specifying to execute as fast as possible without waiting for physical time to match logical time.
 - [**files**](#files): An array of paths to files or directories to be copied to the directory that contains the generated sources.
@@ -56,6 +55,7 @@ A target specification may have optional parameters, the names and values of whi
 - [**no-runtime-validation**](#no-runtime-validation): If true, disable runtime validation.
 - [**protobufs**](#protobufs): An array of .proto files that are to be compiled and included in the generated code.
 - [**python-version**](#python-version): (Python only) A string (with quotation marks) giving an exact Python version to use.
+- [**runtime-path**](#runtime-path): Alternative path to the runtime library instead of the default.
 - [**runtime-version**](#runtime-version): Specify which version of the runtime system to use.
 - [**rust-include**](#rust-include): (Rust only) A set of Rust modules in the generated project.
 - [**scheduler**](#scheduler): (C only) Specification of the scheduler to use.
@@ -397,20 +397,6 @@ to point it to your preferred C++ compiler.
 
 </ShowIfs>
 
-## external-runtime-path
-
-<ShowIfs>
-<ShowIf c py ts>
-This target does not support the `external-runtime-path` target option.
-</ShowIf>
-<ShowIf cpp>
-This option takes a string argument given a path to a pre-compiled external runtime library to use instead of the default one.
-</ShowIf>
-<ShowIf rs>
-This option takes a path as string argument to a folder containing an alternative runtime crate to use instead of the default one.
-</ShowIf>
-</ShowIfs>
-
 ## export-dependency-graph
 
 <ShowIfs>
@@ -568,6 +554,20 @@ target Python {
     python-version: "3.13.0"
 }
 ```
+</ShowIf>
+</ShowIfs>
+
+## runtime-path
+
+<ShowIfs>
+<ShowIf c py ts>
+This target does not support the `runtime-path` target option.
+</ShowIf>
+<ShowIf cpp>
+This option takes a string argument given a path to a pre-compiled alternative runtime library to use instead of the default one.
+</ShowIf>
+<ShowIf rs>
+This option takes a path as string argument to a folder containing an alternative runtime crate to use instead of the default one.
 </ShowIf>
 </ShowIfs>
 
