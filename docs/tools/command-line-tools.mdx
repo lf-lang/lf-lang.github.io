@@ -10,6 +10,7 @@ import {
 
 <LanguageSelector c uc cpp py rs ts />
 
+## Code Generator and Compiler
 
 <ShowOnly c cpp py rs ts>
 Set up a Lingua Franca project by putting your program in a file with the `.lf` extension,
@@ -20,7 +21,9 @@ Then compile the program:
 $ lfc src/Example.lf
 ```
 
-This will create two directories in parallel with the `src` directory, `src-gen` and `bin`. If your target language is a compiled one (like C and C++), then the `bin` directory should contain an executable that you can run:
+This will create three directories in parallel with the `src` directory, `src-gen` and `bin`.
+If your top-level reactor is federated, then the `fed-gen` directory will contain the generated code instead of `src-gen`.
+The `bin` directory will contain either a binary (for compiled target languages) or a script (for interpreted target languages) that you can run:
 
 ```sh
 $ bin/Example
@@ -31,6 +34,172 @@ To see the options that can be given to `lfc`, get help:
 ```sh
 $ lfc --help
 ```
+
+The options are explained in more detail below.
+
+## Developer Version
+
+If you are working from a clone of the Lingua Franca repository, you can use the developer version of the compiler to get the latest features and bug fixes. The developer version of the compiler is installed in the `bin` directory of the repository and is called `lfc-dev`. It works exactly like `lfc` except that it will rebuild the compiler itself before compiling your program, if necessary. The same command-line options are available for `lfc-dev` as for `lfc`. E.g.,
+
+```sh
+$ lfc-dev --help
+```
+
+## Formatting
+
+The command `lff` (or `lfc-dev` to work from a clone of the Lingua Franca repository) formats the source code of the given files according to the Lingua Franca style guide. 
+
+## Command-Line Options
+
+The following command-line options are available for `lfc` and `lfc-dev`:
+
+### `--build`, `-b`
+
+Specify the build type to use. The default is `Release`. Alternatives:
+
+- `Release`: Release build (optimized and without debug symbols)
+- `Debug`: Debug build (unoptimized and with debug symbols)
+- `Test`: Test build (Debug plus coverage instrumentation)
+- `RelWithDebInfo`: Release with debug symbols
+- `MinSizeRel`: Minimized size release build
+
+### `--clean`, `-c`
+
+Remove generated files before building.
+
+### `--compiler`, `-C`
+
+Specify the compiler to use. If this is not specified, then `cmake` chooses the compiler based on the target platform.
+
+### `--federated`, `-f`
+
+Make the top-level reactor federated.
+
+### `--help`, `-h`
+
+Print the help for the command.
+
+### `--hierachical-bin`, `-H`
+
+Put the generated executables in a subdirectory matching the hierarchy in the `src` directory, instead of putting them directly in the `bin` directory.
+
+### `--json`, `-j`
+
+The `--json` option supplies `lfc` arguments as one JSON object instead of listing source files on the command line. It is mutually exclusive with listing `FILES...`, with `--json-file`, and with `--stdin`. Other flags such as `-n` can still be combined with `--json`.
+
+The JSON object has three top-level fields:
+
+- `src` (required): one `.lf` path, or an array of paths
+- `out` (optional): an existing directory, with the same role as `-o` / `--output-path`
+- `properties` (optional): target-property overrides
+
+A working example:
+
+```sh
+lfc --json '{"src":"src/Hello.lf","properties":{"no-compile":true}}'
+```
+
+`src` may also be an array:
+
+```sh
+lfc --json '{"src":["src/A.lf","src/B.lf"],"properties":{"no-compile":true}}'
+```
+
+`lff` accepts the same `--json` input and uses `src` and `out`.
+
+Keys in `properties` are [target-property](../reference/target-declaration.mdx) names, matched case-insensitively. They override properties written in the `.lf` file. CLI flags then override JSON.
+
+Values are applied only when they are JSON primitives: strings, numbers, or booleans. That is enough for properties such as `workers`, `logging`, `no-compile`, `docker: true`, and `tracing: true`.
+
+### `--json-file`, `-J`
+
+The `--json-file` option reads the same JSON object as `--json` from a file. It is mutually exclusive with listing `FILES...`, with `--json`, and with `--stdin`. Other flags such as `-n` can still be combined with `--json-file`.
+
+```json
+{
+  "src": "src/Hello.lf",
+  "properties": {
+    "no-compile": true
+  }
+}
+```
+
+```sh
+lfc --json-file args.json
+```
+
+The file must contain a JSON object with the same `src`, `out`, and `properties` fields described under [`--json`](#--json). If the file does not exist, `lfc` reports `No such file`. `lff` also accepts `--json-file` and uses `src` and `out`.
+
+### `--lint`, `-l`
+
+Enable linting of the generated code.
+
+### `--logging`, `-L`
+
+There are five levels of logging, matched case-insensitively. The default is `info`.
+
+- `error`: Error messages only
+- `warn`: Warning messages plus errors
+- `info`: Informational messages plus warnings and errors
+- `log`: Log messages plus informational messages
+- `debug`: All messages
+
+### `--no-compile`, `-n`
+
+Do not compile the generated code. This is useful for debugging the generated code.
+
+### `--no-source-mapping`, `-N`
+
+Do not generate `#line` directives in the generated code. This may be useful for debugging the generated code.
+
+###  `--output-path`, `-o`
+
+Specify the output path for the generated code. The `bin`, `src-gen`, `fed-gen` directories will be put under the specified path.
+
+### `--runtime-path`, `-r`
+
+Specify the runtime path for the generated code.
+The default is the submodule for the target language included in the Lingua Franca repository.
+
+### `--runtime-version`, `-R`
+
+Specify the version of the runtime to use. This is only supported by the Cpp target.
+This can be a branch name, a tag name, or a commit hash.
+
+### `--scheduler`, `-s`
+
+Specify the scheduler to use (C, CCpp, and Python only). Supported schedulers are:
+
+- `NP`: Default non-preemptive scheduler.
+- `GEDF_NP`: Earliest deadline first non-preemptive scheduler.
+
+### `--single-threaded`, `-S`
+
+Specify that the generated code should be single-threaded. This is only supported by the C, CCpp, Python, and Rust targets.
+This is incompatible with `--tracing` and `--workers`.
+
+### `--stdin`, `-i`
+
+Specify that paths to `.lf` files should be read from standard input.
+This is incompatible with `--json`, `--json-file`, and `FILES...`.
+
+### `--tracing`, `-t`
+
+Enable tracing of the generated code. This is only supported by the C, CCpp, Python, and Cpp targets.
+This is incompatible with `--single-threaded`.
+
+### `--verbose`, `-v`
+
+Print verbose output from the code generator and compiler.
+
+### `--version`, `-V`
+
+Print the version of the compiler.
+
+### `--workers`, `-w`
+
+Specify the number of workers to use. This is only supported by the C, CCpp, Python, and Rust targets.
+This is incompatible with `--single-threaded` and `--tracing`.
 
 </ShowOnly>
 <ShowOnly uc>

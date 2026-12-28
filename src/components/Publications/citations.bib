@@ -1,5 +1,77 @@
 % Cleaned by https://flamingtempura.github.io/bibtex-tidy
 % Run `pandoc citations.bib -t csljson -o citations.json`
+@article{TannebergerEtAl:26:Macros,
+   author = {Tassilo Tanneberger and Erling R. Jellum and Jeronimo Castrillon and Edward A. Lee},
+   title = {Macros as Abstractions: Simplifying Code Generation for Lingua Franca},
+   journal = {IEEE Embedded Systems Letters},
+   year = {2026},
+   type = {Journal Article},
+   url = {https://doi.org/10.1109/LES.2026.3749442},
+   doi = {10.1109/LES.2026.3749442},
+   abstract = {Current Cyber-Physical Systems (CPS) are fundamentally reactive, and current programming methods suffer from compatibility and concurrency bugs due to manual software integration. Although Lingua Franca's (LF) reactor model ensures deterministic execution, making CPS applications safer and more reliable, existing runtimes such as reactor-c struggle to support resource-constrained embedded devices. This paper presents reactor-uc's code generator and macro interface, a lightweight runtime that uses object-oriented C patterns and a macro-based interface to eliminate dynamic memory allocation and simplify code generation. Evaluation results show that reactor-uc produces code that is one-third the size and has half the cyclomatic complexity of reactor-c, as well as smaller binaries, while maintaining comparable performance on benchmarks.}
+}
+
+@article{FengLee:26:ECAL,
+   author = {Guangyu Feng and Edward A. Lee},
+   title = {ECAL: An Event-Level Timing Model for Distributed Cyber-Physical Systems},
+   journal = {IEEE Embedded Systems Letters},
+   year = {2026},
+   type = {Journal Article},
+   url = {https://doi.org/10.1109/LES.2026.3740307},
+   doi = {10.1109/LES.2026.3740307},
+   abstract = {The CAL theorem quantifies worst-case unavailability in distributed cyber-physical systems in terms of inconsistency and latency, but does not model how individual events accumulate delay. We expose assumptions underlying CAL and derive ECAL, a per-event timing model that attributes each event's delay to its causal timing sources, makes delay propagation across events explicit, and enables event-level timing diagnosis and what-if analysis. From ECAL, we derive an event-preserving counterpart of the CAL relation and show that CAL's aggregate form can underestimate worst-case unavailability, revealing implicit assumptions in CAL such as static per-link inconsistency. Using ECAL to examine the broader 2023 CAL formulation, we further identify limitations in its apparent-latency decomposition and fixed-point processing-offset computation. The compositional apparent latency can differ from its trace-measured value, and the computed worst-case unavailability can underestimate the realized unavailability.}
+}
+
+@inproceedings{JunEtAl:26:EmbodiedAILauncher,
+   author = {Byeonggil Jun and Deeksha Prahlad and Mehdi Ghasemi and Hokeun Kim},
+   title = {Embodied AI Launcher: A Tool for Modeling, Simulation, and Deployment Evaluation of Transformer-Based Embodied AI Tasks at the Edge: Tool Paper},
+   booktitle = {2026 Forum on Specification \& Design Languages (FDL)},
+   pages = {1-7},
+   month = {September},
+   year = {2026},
+   type = {Conference Proceedings},
+   url = {https://doi.org/10.1109/FDL71572.2026.11725308},
+   doi = {10.1109/FDL71572.2026.11725308},
+   abstract = {Embodied AI agents in robotic cyber-physical systems (CPSs) increasingly rely on transformer-based models such as large language models (LLMs) and vision transformers (ViTs). Their high computational demands, real-time constraints, task dependencies, and communication costs make task orchestration across heterogeneous platforms challenging. This paper presents Embodied AI Launcher, an open-source tool for modeling, simulating, and deployment evaluation of transformer-based embodied-agent workloads. The tool supports DAG-structured task models with device-dependent execution times, deadlines, input/output data sizes, and communication costs, and evaluates centralized scheduling strategies across heterogeneous computing nodes. For each configuration, Embodied AI Launcher visualizes per-device computation and communication timelines and reports deadline outcomes, enabling direct comparison across schedulers. We demonstrate the tool on transformer-based embodied AI workloads distributed across heterogeneous platforms, including a Jetson AGX Orin and GPU-equipped edge servers, and show both scalable simulation and dataflow deployment tracing. Embodied AI Launcher is publicly available as open-source software.}
+}
+
+@inproceedings{LeePaladino:26:RAGE,
+   author = {Edward A. Lee and Francesco Paladino},
+   title = {INVITED: Distributed Time-Sensitive Systems: Extended Abstract},
+   booktitle = {2026 IEEE 5th Real-Time and Intelligent Edge Computing Workshop (RAGE)},
+   pages = {1-6},
+   month = {May},
+   year = {2026},
+   type = {Conference Proceedings},
+   url = {https://doi.org/10.1109/RAGE71062.2026.00008},
+   doi = {10.1109/RAGE71062.2026.00008},
+   abstract = {Distributed time-sensitive systems must balance consistency (agreement on shared information) and availability (responding within timing bounds). Lingua Franca's decentralized coordination exposes this tradeoff through two attributes: maxwait and absent_after. This extended abstract gives examples showing that many classical distributed coordination strategies and common patterns are realizable using these attributes. These patterns include Chandy and Misra with or without null messages, ACID/CRDT-style coordination-free execution, optimistic execution with rollback, logical execution time (LET), publish-subscribe, actors, and RPC with futures. The patterns are realized by choosing the appropriate values of maxwait and absent_after attributes.}
+}
+
+@phdthesis{Lin:26:VerifiableCPS,
+   author = {Shaokai Lin},
+   title = {Verifiable Cyber-Physical Systems: Building Engineering Models for Deterministic and Predictable Concurrent Execution},
+   school = {EECS Department, University of California, Berkeley},
+   year = {2026},
+   month = {May},
+   number = {UCB/EECS-2026-211},
+   url = {https://www2.eecs.berkeley.edu/Pubs/TechRpts/2026/EECS-2026-211.html},
+   note = {Doctoral Thesis},
+   abstract = {Cyber-physical systems (CPS) are increasingly deployed in safety-critical domains such as autonomous vehicles, avionics, and industrial automation, yet today's toolchains rarely connect correctness, timing analysis, and implementation in one coherent workflow. This thesis develops a suite of design-time analysis, formal verification, and scheduling techniques for cyber-physical systems, built on the reactor model of computation and the Lingua Franca coordination language. The contributions include a system-level timing and trade-off analysis framework that extends the CAL theorem to the reactor model; a perspective on engineering and scientific modeling in formal verification; the LF Verifier, the first fully automated verifier for Lingua Franca programs; State Space Finite Automata, a unified formalism for quasi-static scheduling of deterministic timed concurrent models; and a modernized implementation of GameTime for timing analysis.}
+}
+
+@misc{LiLee:25:CoordinationFree,
+   author = {Shulu Li and Edward A. Lee},
+   title = {Coordination-free Consistency},
+   year = {2026},
+   eprint = {2504.01141},
+   archiveprefix = {arXiv},
+   primaryclass = {cs.DC},
+   url = {https://arxiv.org/abs/2504.01141},
+   doi = {10.48550/arXiv.2504.01141},
+   abstract = {Building consistent distributed systems has largely depended on complex coordination strategies that are not only tricky to implement but also take a toll on performance, as they require nodes to wait for coordination messages. In this paper, we explore the conditions under which no coordination is required to guarantee consistency and draw connections between CRDT, ACID 2.0 and the CALM theorem. We present a simple and succinct formal model for distributed computation that separates coordination from computation. In this model of computation, we mathematically define concepts in distributed computing, such as strong eventual consistency, consistency, independently consistent, confluence, coordination-free, and monotonicity. Based on these definitions, we prove necessary and sufficient conditions for strong eventual consistency and give a proof of the CALM theorem from a distributed computation perspective.}
+}
+
 @misc{PaladinoEtAl:26:Maxwait,
    author = {Francesco Paladino and Shulu Li and Edward A. Lee},
    title = {Maxwait: A Generalized Mechanism for Distributed Time-Sensitive Systems},

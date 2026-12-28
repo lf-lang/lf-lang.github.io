@@ -8,6 +8,25 @@ export const copypastaPublications: ReactNode = (
   <ul>
     <li>
       <p>
+        <strong>arXiv '26</strong>: Shulu Li and Edward A. Lee.
+        "<Link href="https://arxiv.org/abs/2504.01141">Coordination-free Consistency</Link>."
+        arXiv:2504.01141v2 [cs.DC] 16 Dec 2026.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>TCRS '26</strong>: Tassilo Tanneberger, Erling R. Jellum, Jeronimo Castrillon, and Edward A. Lee.
+        "<Link href="https://doi.org/10.1109/LES.2026.3749442">Macros as Abstractions: Simplifying Code Generation for Lingua Franca</Link>." IEEE Embedd. Syst. Letters, 2026.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>TCRS '26</strong>: Guangyu Feng and Edward A. Lee.
+        "<Link href="https://doi.org/10.1109/LES.2026.3740307">ECAL: An Event-Level Timing Model for Distributed Cyber-Physical Systems</Link>." IEEE Embedd. Syst. Letters, 2026.
+      </p>
+    </li>
+    <li>
+      <p>
         <strong>TCRS '26</strong>: Ehsan Khodadad, Luca Pezzarossa, and Martin Schoeberl.
         "<Link href="https://doi.org/10.1109/LES.2026.3731924">
           Lingua Franca on the Patmos Processor
@@ -17,7 +36,7 @@ export const copypastaPublications: ReactNode = (
     <li>
       <p>
         <strong>TCRS '26</strong>: Sebastiano Gaiardelli, Philipp H. Kindt, Samarjit Chakraborty.
-        "<Link href="https://doi.org/10.1109/LES.2026.3728232.3729918">Budget-Conditioned BLE Communication for Federated Reactors</Link>." To appear, IEEE Embedd. Syst. Letters, 2026.
+        "<Link href="https://doi.org/10.1109/LES.2026.3728232">Budget-Conditioned BLE Communication for Federated Reactors</Link>." To appear, IEEE Embedd. Syst. Letters, 2026.
       </p>
     </li>
     <li>
@@ -30,6 +49,27 @@ export const copypastaPublications: ReactNode = (
       <p>
         <strong>TCRS '26</strong>: Edward A. Lee, Shulu Li.
         "<Link href="https://doi.org/10.1109/LES.2026.3726683">Replacing Quorums with Time for Fault-Tolerant Distributed Systems</Link>." To appear, IEEE Embedd. Syst. Letters, 2026.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>FDL '26</strong>: Byeonggil Jun, Deeksha Prahlad, Mehdi Ghasemi, and Hokeun Kim.
+        "<Link href="https://doi.org/10.1109/FDL71572.2026.11725308">Embodied AI Launcher: A Tool for Modeling, Simulation, and Deployment Evaluation of Transformer-Based Embodied AI Tasks at the Edge: Tool Paper</Link>",
+        Forum on Specification & Design Languages (FDL), September 2026.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>Thesis '26</strong>: Shaokai Lin.
+        "<Link href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/2026/EECS-2026-211.html">Verifiable Cyber-Physical Systems: Building Engineering Models for Deterministic and Predictable Concurrent Execution</Link>."
+        , University of California, Berkeley, May 19, 2026.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>RAGE '26</strong>: Edward A. Lee and Francesco Paladino.
+        "<Link href="https://doi.org/10.1109/RAGE71062.2026.00008">INVITED: Distributed Time-Sensitive Systems: Extended Abstract</Link>",
+        in <i>2026 IEEE 5th Real-Time and Intelligent Edge Computing Workshop (RAGE)</i>, Saint-Malo, France, May 11, 2026.
       </p>
     </li>
     <li>
@@ -119,13 +159,6 @@ export const copypastaPublications: ReactNode = (
         <strong>ESL '25</strong>: Chadlia Jerad and Edward A. Lee. 
         "<Link href="https://doi.org/10.1109/LES.2024.3465408">Toward Dynamism in Distributed Lingua Franca Programs</Link>",
         IEEE Embedd. Syst. Letters 17(2) pp. 111-114, April, 2025.
-      </p>
-    </li>
-    <li>
-      <p>
-        <strong>arXiv '25</strong>: Shulu Li and Edward A. Lee.
-        "<Link href="https://arxiv.org/abs/2504.01141">A Preliminary Model of Coordination-free Consistency</Link>."
-        arXiv:2504.01141 [cs.DC] 1 Apr 2025.
       </p>
     </li>
     <li>
