@@ -51,7 +51,28 @@ const labMaterials: EducationItem[] = [
   },
 ];
 
-const upcomingTutorials: EducationItem[] = [
+const tutorials: EducationItem[] = [
+  {
+    icon: "📅",
+    title: "Lingua Franca Tutorial at FDL 2026 Summer School",
+    href: "/events/fdl-2026-tutorial/",
+    description: (
+      <p className="margin-bottom--none">
+        <strong>Hands-on tutorial</strong> on modeling and programming
+        time-sensitive systems using <strong>Lingua Franca</strong>, part of the{" "}
+        <Link
+          href="https://www.fdl-conference.com/phdschool.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <strong>FDL 2026 Summer School</strong>
+        </Link>{" "}
+        (<strong>September 8, 2026</strong>, Rome, Italy). Eight short labs in{" "}
+        <strong>C</strong> or <strong>Python</strong> cover reactors, logical
+        time, determinism, modal models, deadlines, and federated execution.
+      </p>
+    ),
+  },
   {
     icon: "📅",
     title: "Lingua Franca Tutorial at CPS-IoT Week 2026",
@@ -74,9 +95,6 @@ const upcomingTutorials: EducationItem[] = [
       </p>
     ),
   },
-];
-
-const pastTutorials: EducationItem[] = [
   {
     icon: "🎬",
     title: "Lingua Franca Tutorial at ESWEEK 2021",
@@ -187,18 +205,10 @@ export default function Education(): JSX.Element {
               ))}
 
               <Heading as="h2" className="margin-top--lg margin-bottom--md">
-                <span aria-hidden="true">✨ </span>
-                Upcoming tutorials
-              </Heading>
-              {upcomingTutorials.map((item) => (
-                <EducationCard key={item.title} item={item} />
-              ))}
-
-              <Heading as="h2" className="margin-top--lg margin-bottom--md">
                 <span aria-hidden="true">📼 </span>
-                Past tutorials
+                Tutorials
               </Heading>
-              {pastTutorials.map((item) => (
+              {tutorials.map((item) => (
                 <EducationCard key={item.title} item={item} />
               ))}
             </div>
