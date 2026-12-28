@@ -472,7 +472,28 @@ When the `Double` reaction executes, it will send a response to `CountPrint` tha
 The connection from `Double` to `CountPrint` has an attribute **absent_after** with value `forever`, as shown above.
 This means that it will never assume that the input is absent. It will block, possibly forever, until an input with timestamp _t_ or greater arrives. Thus, this program is assured of behaving identically to its execution under centralized coordination, but with lower overhead (messages are sent directly rather than through the RTI).
 
-Note that the program will freeze if, for example, the `Double` federate fails. To guard against this, you could specify a smaller `absent_after` on the connection to `CountPrint`. This could be used to detect the failure of the `Double` federate, for example by setting a state variable and then checking it in a third reaction triggered by the same timer. That reaction will not execute until either reaction 2 executes (an input has arrived) or the input was assumed to be absent (the `Double` federate likely has failed).
+To be clear, `maxwait` determines how long a federate will wait before _committing_ to a tag.
+Committing to a tag means that it assumes any input that is unknown at that tag is absent at
+_earlier_ tags. The `absent_after` parameter specifies how much _additional physical time_
+it should wait before assuming that the input is absent _at the committed tag_.
+The default value for `absent_after` is zero, which means that the federate will immediately assume the input is absent at the committed tag.
+
+:::note
+The default value for `absent_after` of zero will not work for the above pattern.
+With a zero `absent_after`, once `CountPrint` commits to a timer-tick tag,
+it will immediately assume its input is absent and finish execution at the committed tag. When the response later arrives from `Double`, it will be tardy.
+
+The reason for the default value of zero rather than `forever` is that a default of `forever` would override any finite `maxwait`, which would therefore require that programmers specify a finite `absent_after` anytime they use a finite `maxwait`, except in these relatively rare cases with zero-delay cycles.
+:::
+
+Note that if reaction 1 of `CountPrint` chooses to not produce an output, then `Double` will not be triggered,
+so it too will not produce an output. This could result in the program freezing because of the `absent_after` of `forever`. However, the Lingua Franca runtime system is smarter than this.
+When there is a zero-delay cycle, if forces the sending of a **null message** (a dummy message with no data) from the `CountPrint` federate to the `Double` federate.
+When the `Double` federate receives the null message, it will advance its tag to that of the null message and forward another null message to `CountPrint`.
+This will unblock the `absent_after` of `forever` and allow the program to continue.
+If there is an `after` delay somewhere on the feedback loop, then the default `absent_after` of zero will work fine, and no null messages are needed.
+
+Note also that the program will freeze if, for example, the `Double` federate fails. To guard against this, you could specify a smaller `absent_after` on the connection to `CountPrint`. This could be used to detect the failure of the `Double` federate, for example by setting a state variable and then checking it in a third reaction triggered by the same timer. That reaction will not execute until either reaction 2 executes (an input has arrived) or the input was assumed to be absent (the `Double` federate likely has failed).
 A realization of this strategy is shown below:
 
 import DecentralizedZeroDelayLoopWithCheckerSVG from "./../assets/images/diagrams/DecentralizedZeroDelayLoopWithChecker.svg"
