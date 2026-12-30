@@ -53,6 +53,13 @@ export const copypastaPublications: ReactNode = (
     </li>
     <li>
       <p>
+        <strong>AISoLA '26</strong>: Matthias Wagner, Sriram Bhimaraju, Markus Borg, Per Runeson, and Edward A. Lee.
+        "<Link href="https://doi.org/10.1007/978-3-032-41269-0_9">Compliance-by-Design with Lingua Franca: Toward Meeting EU AI Act Requirements</Link>",
+        in <i>Bridging the Gap Between AI and Reality (AISoLA 2026)</i>, Springer LNCS 17146, pp. 131-145, October 2026.
+      </p>
+    </li>
+    <li>
+      <p>
         <strong>FDL '26</strong>: Byeonggil Jun, Deeksha Prahlad, Mehdi Ghasemi, and Hokeun Kim.
         "<Link href="https://doi.org/10.1109/FDL71572.2026.11725308">Embodied AI Launcher: A Tool for Modeling, Simulation, and Deployment Evaluation of Transformer-Based Embodied AI Tasks at the Edge: Tool Paper</Link>",
         Forum on Specification & Design Languages (FDL), September 2026.
